@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RTGIS · Riesgos, Topografía y Sistemas de Información Geográfica</title>
+<meta name="description" content="RTGIS S.A.S.: gestión del riesgo de desastres, ordenamiento territorial (POT, PBOT, EOT), topografía con dron y soluciones SIG para entidades públicas y privadas en Colombia.">
+<meta property="og:title" content="RTGIS · Riesgos, Topografía y SIG">
+<meta property="og:description" content="Información geográfica para decidir sobre el territorio con seguridad.">
+<meta property="og:image" content="img/og.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ffffff}
+a{color:#0f7a63}a:hover{color:#142737}
+.hero{background-image:url(img/rio-aereo.jpg);background-size:cover;background-position:center}
+.band{background-image:url(img/territorio.jpg);background-size:cover;background-position:center 60%}
+</style>
+<style>
+html{scroll-behavior:smooth}
+*{box-sizing:border-box}
+img{max-width:100%}
+@media (max-width:640px){
+ h1{font-size:48px !important}
+ h2{font-size:38px !important}
+ section [style*="minmax(340px"]{grid-template-columns:1fr !important}
+}
+.demos{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:28px}
+.demo-card{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:12px;background:#142737;border:1px solid #24435c;border-radius:12px;overflow:hidden;padding-bottom:24px;transition:transform .2s,border-color .2s}
+.demo-card:hover,.demo-card:focus-visible{transform:translateY(-4px);border-color:#4dbfa4}
+.demo-card:focus-visible{outline:3px solid #4dbfa4;outline-offset:3px}
+.demo-img{position:relative;display:block;aspect-ratio:16/11;overflow:hidden}
+.demo-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.demo-card:hover .demo-img img{transform:scale(1.04)}
+.demo-play{position:absolute;left:16px;bottom:16px;background:#4dbfa4;color:#142737;font:600 14px Inter,sans-serif;padding:10px 16px;border-radius:6px}
+.demo-tag{display:block;margin:0 24px;font:600 12px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7fe0c6}
+.demo-title{display:block;margin:0 24px;font:700 28px/1.1 'Barlow Condensed',sans-serif;color:#fff}
+.demo-desc{display:block;margin:0 24px;font:400 15px/1.6 Inter,sans-serif;color:#b9c8d4}
+.visor-modal{position:fixed;inset:0;background:rgba(8,16,24,.85);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.visor-modal[hidden]{display:none}
+.visor-caja{background:#fff;border-radius:12px;overflow:hidden;width:100%;max-width:1500px;height:min(88vh,900px);display:grid;grid-template-columns:360px 1fr}
+.visor-info{position:relative;padding:28px;overflow:auto;font-family:Inter,sans-serif;color:#142737;border-right:1px solid #e3e8ec}
+.visor-info .demo-tag{margin:0 0 8px;color:#0f7a63}
+.visor-info h3{margin:0 0 12px;font:700 32px/1.05 'Barlow Condensed',sans-serif;padding-right:36px}
+.visor-desc{font-size:15px;line-height:1.6;color:#44566a;margin:0 0 18px}
+.visor-sub{font-weight:600;font-size:14px;margin:0 0 6px}
+.visor-info ul{margin:0 0 18px;padding-left:18px;font-size:14px;line-height:1.6;color:#44566a}
+.visor-acciones{display:flex;flex-direction:column;gap:10px}
+.btn-claro,.btn-turquesa{display:block;text-align:center;text-decoration:none;font-weight:600;font-size:15px;padding:13px;border-radius:6px}
+.btn-claro{border:1px solid #142737;color:#142737}
+.btn-turquesa{background:#4dbfa4;color:#142737}
+.visor-cerrar{position:absolute;top:14px;right:14px;width:44px;height:44px;border:0;border-radius:50%;background:#f3f6f8;font-size:28px;line-height:1;cursor:pointer;color:#142737}
+.visor-marco{position:relative;background:#e9eef2}
+.visor-marco iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.visor-cargando{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:500 15px Inter,sans-serif;color:#44566a}
+@media (max-width:900px){.visor-modal{padding:0}.visor-caja{height:100vh;border-radius:0;grid-template-columns:1fr;grid-template-rows:auto 1fr}.visor-info{max-height:42vh;border-right:0;border-bottom:1px solid #e3e8ec}}
+.wa-flotante{position:fixed;right:20px;bottom:20px;background:#25d366;color:#fff;border-radius:999px;padding:14px 20px;font:600 15px Inter,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:50}
+</style>
+</head>
+<body>
+<div style="font-family: Inter, system-ui, sans-serif; color: #142737; width: 100%">
+
+<header style="background: #ffffff; border-bottom: 1px solid #e3e8ec">
+<div style="max-width: 1200px; margin: 0 auto; padding: 14px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<img src="img/logo.png" alt="RTGIS S.A.S." style="height: 64px; width: auto">
+<nav style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center; font-size: 15px; font-weight: 500">
+<a href="#servicios" style="color: #142737; text-decoration: none">Servicios</a>
+<a href="#metodo" style="color: #142737; text-decoration: none">Cómo trabajamos</a>
+<a href="#experiencia" style="color: #142737; text-decoration: none">Experiencia</a>
+<a href="#geovisores" style="color: #142737; text-decoration: none">Geovisores</a>
+<a href="#contacto" style="color: #142737; text-decoration: none">Contacto</a>
+<a href="#contacto" style="background: #142737; color: #ffffff; text-decoration: none; padding: 12px 20px; border-radius: 6px; font-weight: 600">Hablar con un experto</a>
+</nav>
+</div>
+</header>
+
+<section class="hero" style="position: relative">
+<div style="background: rgba(20,39,55,0.78)">
+<div style="max-width: 1200px; margin: 0 auto; padding: 120px 24px 110px; display: flex; flex-direction: column; gap: 24px; color: #ffffff">
+<p style="margin: 0; font-size: 15px; letter-spacing: 0.14em; text-transform: uppercase; color: #7fe0c6; font-weight: 600">Riesgos · Topografía · Sistemas de Información Geográfica</p>
+<h1 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 76px; line-height: 1.0; max-width: 900px">Información geográfica para decidir sobre el territorio con seguridad</h1>
+<p style="margin: 0; font-size: 20px; line-height: 1.55; max-width: 720px; color: #dbe6ee">Acompañamos a alcaldías, gobernaciones, corporaciones y empresas en gestión del riesgo, ordenamiento territorial, levantamientos en campo y soluciones SIG, cumpliendo la normatividad colombiana.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px">
+<a href="#contacto" style="background: #4dbfa4; color: #142737; text-decoration: none; padding: 16px 26px; border-radius: 6px; font-weight: 600; font-size: 16px">Solicitar una propuesta</a>
+<a href="#servicios" style="border: 1px solid #ffffff; color: #ffffff; text-decoration: none; padding: 15px 26px; border-radius: 6px; font-weight: 600; font-size: 16px">Ver servicios</a>
+</div>
+</div>
+</div>
+</section>
+
+<section style="background: #4dbfa4">
+<div style="max-width: 1200px; margin: 0 auto; padding: 28px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; color: #142737">
+<div><div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 30px">Ley 1523 de 2012</div><div style="font-size: 14px">Planes de gestión del riesgo</div></div>
+<div><div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 30px">Decreto 1807 de 2014</div><div style="font-size: 14px">Estudios básicos y detallados</div></div>
+<div><div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 30px">Ley 388 de 1997</div><div style="font-size: 14px">Revisión de POT, PBOT y EOT</div></div>
+<div><div style="font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 30px">LADM-COL · MAGNA-SIRGAS</div><div style="font-size: 14px">Datos con estándar nacional</div></div>
+</div>
+</section>
+
+<section id="servicios" style="max-width: 1200px; margin: 0 auto; padding: 96px 24px 64px">
+<p style="margin: 0 0 8px; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; color: #0f7a63; font-weight: 600">Servicios</p>
+<h2 style="margin: 0 0 16px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 52px; line-height: 1.05">Del campo al mapa y del mapa a la decisión</h2>
+<p style="margin: 0 0 48px; font-size: 18px; line-height: 1.6; max-width: 760px; color: #44566a">Cinco líneas de trabajo que se pueden contratar por separado o como un solo proyecto integral.</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 28px">
+
+<article style="border: 1px solid #e3e8ec; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column">
+<img src="img/montana.jpg" alt="Ladera con vivienda en zona de montaña" style="width: 100%; height: 200px; object-fit: cover">
+<div style="padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 30px">Gestión del riesgo de desastres</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #44566a">Estudios básicos y detallados de amenaza, vulnerabilidad y riesgo por inundación, avenida torrencial y movimiento en masa. Formulación y actualización de PMGRD y estrategias de respuesta.</p>
+<p style="margin: 0; font-size: 14px; font-weight: 600; color: #0f7a63">PMGRD · Estudios Dec. 1807 · Escenarios de riesgo</p>
+</div>
+</article>
+
+<article style="border: 1px solid #e3e8ec; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column">
+<img src="img/ciudad.jpg" alt="Vista panorámica de un casco urbano" style="width: 100%; height: 200px; object-fit: cover">
+<div style="padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 30px">Ordenamiento territorial</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #44566a">Revisión y ajuste de POT, PBOT y EOT: expediente municipal, diagnóstico, cartografía oficial, incorporación del riesgo y estructuración de la información en el modelo LADM-COL.</p>
+<p style="margin: 0; font-size: 14px; font-weight: 600; color: #0f7a63">RAPOT · Expediente municipal · Cartografía POT</p>
+</div>
+</article>
+
+<article style="border: 1px solid #e3e8ec; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column">
+<img src="img/valle.jpg" alt="Valle y montañas vistos desde lo alto" style="width: 100%; height: 200px; object-fit: cover">
+<div style="padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 30px">Topografía, dron y cartografía</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #44566a">Levantamientos topográficos, vuelos con dron, ortomosaicos y modelos de elevación, inventarios en campo y cartografía base y temática lista para entregar.</p>
+<p style="margin: 0; font-size: 14px; font-weight: 600; color: #0f7a63">Levantamientos · Fotogrametría · Cartografía temática</p>
+</div>
+</article>
+
+<article style="border: 1px solid #e3e8ec; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column">
+<img src="img/mapa-saboya.jpg" alt="Mapa de localización del municipio de Saboyá" style="width: 100%; height: 200px; object-fit: cover; object-position: center 40%">
+<div style="padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 30px">SIG y transformación digital</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #44566a">Geodatabases, visores web, tableros de control y captura de datos en campo. Implementación y administración de ArcGIS Enterprise y ArcGIS Online para entidades.</p>
+<p style="margin: 0; font-size: 14px; font-weight: 600; color: #0f7a63">Visores · Dashboards · Survey123 · ArcGIS Enterprise</p>
+</div>
+</article>
+
+<article style="border: 1px solid #e3e8ec; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column">
+<img src="img/taller.jpg" alt="Taller con comunidad y funcionarios" style="width: 100%; height: 200px; object-fit: cover">
+<div style="padding: 24px; display: flex; flex-direction: column; gap: 10px">
+<h3 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 30px">Capacitación y socialización</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #44566a">Talleres con funcionarios, consejos de gestión del riesgo y comunidades. Transferencia de conocimiento para que la entidad use y mantenga su información.</p>
+<p style="margin: 0; font-size: 14px; font-weight: 600; color: #0f7a63">Talleres · Mesas técnicas · Formación SIG</p>
+</div>
+</article>
+
+<article style="border: 1px solid #e3e8ec; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; background: #142737; color: #ffffff">
+<div style="padding: 32px; display: flex; flex-direction: column; gap: 14px; height: 100%; box-sizing: border-box; justify-content: center">
+<h3 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 32px">Planes de gestión del riesgo para conjuntos y empresas</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #dbe6ee">PGRD para propiedad horizontal y entidades privadas (Decreto 2157 de 2017): conocimiento, reducción del riesgo y plan de emergencias, con taller práctico incluido.</p>
+<a href="#contacto" style="align-self: flex-start; background: #4dbfa4; color: #142737; text-decoration: none; padding: 13px 22px; border-radius: 6px; font-weight: 600">Cotizar mi PGRD</a>
+</div>
+</article>
+
+</div>
+</section>
+
+<section id="metodo" style="background: #f3f6f8">
+<div style="max-width: 1200px; margin: 0 auto; padding: 88px 24px">
+<p style="margin: 0 0 8px; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; color: #0f7a63; font-weight: 600">Cómo trabajamos</p>
+<h2 style="margin: 0 0 44px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 52px; line-height: 1.05">Un proceso claro, de la necesidad al entregable</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px">
+<div style="background: #ffffff; border-radius: 10px; padding: 28px; display: flex; flex-direction: column; gap: 10px"><div style="font-family: 'Barlow Condensed', sans-serif; font-size: 44px; font-weight: 700; color: #4dbfa4">01</div><h3 style="margin: 0; font-size: 19px">Diagnóstico</h3><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #44566a">Revisamos la información existente, la norma que aplica y lo que la entidad necesita entregar.</p></div>
+<div style="background: #ffffff; border-radius: 10px; padding: 28px; display: flex; flex-direction: column; gap: 10px"><div style="font-family: 'Barlow Condensed', sans-serif; font-size: 44px; font-weight: 700; color: #4dbfa4">02</div><h3 style="margin: 0; font-size: 19px">Propuesta técnica y económica</h3><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #44566a">Alcance, matriz de requerimientos, cronograma y costos, listos para el proceso de contratación.</p></div>
+<div style="background: #ffffff; border-radius: 10px; padding: 28px; display: flex; flex-direction: column; gap: 10px"><div style="font-family: 'Barlow Condensed', sans-serif; font-size: 44px; font-weight: 700; color: #4dbfa4">03</div><h3 style="margin: 0; font-size: 19px">Campo y análisis</h3><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #44566a">Levantamiento, vuelos, captura con formularios móviles, modelación y análisis espacial.</p></div>
+<div style="background: #ffffff; border-radius: 10px; padding: 28px; display: flex; flex-direction: column; gap: 10px"><div style="font-family: 'Barlow Condensed', sans-serif; font-size: 44px; font-weight: 700; color: #4dbfa4">04</div><h3 style="margin: 0; font-size: 19px">Entrega y socialización</h3><p style="margin: 0; font-size: 15px; line-height: 1.6; color: #44566a">Documento técnico, cartografía, geodatabase y visor web, con taller de apropiación.</p></div>
+</div>
+</div>
+</section>
+
+<section id="experiencia" style="max-width: 1200px; margin: 0 auto; padding: 96px 24px">
+<p style="margin: 0 0 8px; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; color: #0f7a63; font-weight: 600">Experiencia</p>
+<h2 style="margin: 0 0 44px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 52px; line-height: 1.05">Trabajo en territorio</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 28px">
+<article style="display: flex; flex-direction: column; gap: 14px">
+<img src="img/mapa-citronela.jpg" alt="Mapa de ubicación de parcelas en el Consejo Comunitario Citronela" style="width: 100%; height: 230px; object-fit: cover; border: 1px solid #e3e8ec; border-radius: 8px">
+<p style="margin: 0; font-size: 13px; font-weight: 600; color: #0f7a63; text-transform: uppercase; letter-spacing: 0.08em">Buenaventura, Valle del Cauca</p>
+<h3 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 28px">Inventario forestal con dron · Consejo Comunitario Citronela</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #44566a">15 parcelas de inventario, vuelos con dron, fotomosaicos y cartografía temática para el proyecto Flora y Fauna.</p>
+</article>
+<article style="display: flex; flex-direction: column; gap: 14px">
+<img src="img/mapa-campo-hermoso.jpg" alt="Mapa de ubicación de parcelas en el Consejo Comunitario Campo Hermoso" style="width: 100%; height: 230px; object-fit: cover; border: 1px solid #e3e8ec; border-radius: 8px">
+<p style="margin: 0; font-size: 13px; font-weight: 600; color: #0f7a63; text-transform: uppercase; letter-spacing: 0.08em">Buenaventura, Valle del Cauca</p>
+<h3 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 28px">Cartografía y fotogrametría · Campo Hermoso</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #44566a">19 parcelas en bosque y manglar, registro fotográfico georreferenciado y geodatabase del proyecto.</p>
+</article>
+<article style="display: flex; flex-direction: column; gap: 14px">
+<img src="img/mapa-saboya.jpg" alt="Mapa del municipio de Saboyá, Boyacá" style="width: 100%; height: 230px; object-fit: cover; border: 1px solid #e3e8ec; border-radius: 8px">
+<p style="margin: 0; font-size: 13px; font-weight: 600; color: #0f7a63; text-transform: uppercase; letter-spacing: 0.08em">Saboyá, Boyacá</p>
+<h3 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-size: 28px">Cartografía municipal para ordenamiento territorial</h3>
+<p style="margin: 0; font-size: 15px; line-height: 1.6; color: #44566a">Cartografía de localización y estructura veredal como insumo para la revisión del EOT.</p>
+</article>
+</div>
+<div style="margin-top: 40px; padding: 28px; border: 1px solid #e3e8ec; border-radius: 10px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<span style="font-weight: 600; margin-right: 8px">Territorios con propuestas y estudios:</span>
+<span style="background: #e8f6f2; padding: 8px 14px; border-radius: 999px; font-size: 14px">Ciénaga, Magdalena · PMGRD</span>
+<span style="background: #e8f6f2; padding: 8px 14px; border-radius: 999px; font-size: 14px">Yumbo, Valle · Estudio de riesgo río Yumbo</span>
+<span style="background: #e8f6f2; padding: 8px 14px; border-radius: 999px; font-size: 14px">Dagua, Valle · Riesgo y topografía</span>
+<span style="background: #e8f6f2; padding: 8px 14px; border-radius: 999px; font-size: 14px">Colón Génova y Santacruz, Nariño · EOT</span>
+<span style="background: #e8f6f2; padding: 8px 14px; border-radius: 999px; font-size: 14px">San José del Palmar, Chocó · Topografía</span>
+</div>
+</section>
+
+<section id="geovisores" style="background: #0f1f2c; color: #ffffff">
+<div style="max-width: 1200px; margin: 0 auto; padding: 96px 24px">
+<p style="margin: 0 0 8px; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; color: #7fe0c6; font-weight: 600">Geovisores en vivo</p>
+<h2 style="margin: 0 0 16px; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 52px; line-height: 1.05">Gemelos digitales y riesgo: explóralos tú mismo</h2>
+<p style="margin: 0 0 48px; font-size: 18px; line-height: 1.6; max-width: 780px; color: #b9c8d4">Demostraciones funcionales construidas con tecnología ArcGIS. Abre cada una, recorre el modelo en 3D y prueba los controles: así se ve la información de tu territorio cuando deja de ser un PDF.</p>
+<div class="demos">
+
+<button class="demo-card" data-demo="medellin">
+<span class="demo-img"><img src="img/demo-medellin-4d.jpg" alt="Modelo 3D de una torre en construcción en Medellín con su avance por colores"><span class="demo-play">Abrir geovisor</span></span>
+<span class="demo-tag">Medellín · Gemelo digital de obra</span>
+<span class="demo-title">Torre Río: seguimiento de obra 4D/5D</span>
+<span class="demo-desc">Cronograma, costos y ocupación de una torre de 32 pisos sobre la ciudad en 3D. Una línea de tiempo muestra el avance real contra el programado, componente por componente.</span>
+</button>
+
+<button class="demo-card" data-demo="cali">
+<span class="demo-img"><img src="img/demo-cali-sismo.jpg" alt="Ilustración de un edificio de 23 pisos con usos por color y ondas sísmicas"><span class="demo-play">Abrir geovisor</span></span>
+<span class="demo-tag">Cali · Riesgo sísmico</span>
+<span class="demo-title">Mirador del Sur: ocupación y respuesta ante un sismo</span>
+<span class="demo-desc">Cuántas personas hay en cada piso según la hora del día y qué pasa si ocurre un sismo: población expuesta, uso mixto y rutas de evacuación.</span>
+</button>
+
+<button class="demo-card" data-demo="gemelo">
+<span class="demo-img"><img src="img/ciudad.jpg" alt="Vista panorámica de una ciudad colombiana"><span class="demo-play">Solicitar demostración</span></span>
+<span class="demo-tag">Medellín · Gemelo digital urbano</span>
+<span class="demo-title">Centro de alarmas y escenarios de riesgo</span>
+<span class="demo-desc">Monitoreo territorial con alertas, puntos de calor, escenarios de inundación y movimiento en masa con población expuesta por barrio y manzana.</span>
+</button>
+
+</div>
+<p style="margin: 28px 0 0; font-size: 13px; color: #8fa3b3">Demostraciones con datos simulados o de referencia. No representan información oficial de ninguna entidad.</p>
+</div>
+</section>
+
+<div id="visor-modal" class="visor-modal" role="dialog" aria-modal="true" aria-labelledby="visor-titulo" hidden>
+<div class="visor-caja">
+<aside class="visor-info">
+<button type="button" class="visor-cerrar" aria-label="Cerrar">&times;</button>
+<p class="demo-tag" id="visor-tag"></p>
+<h3 id="visor-titulo"></h3>
+<p id="visor-desc" class="visor-desc"></p>
+<p class="visor-sub">Qué puedes hacer</p>
+<ul id="visor-pasos"></ul>
+<p class="visor-sub">Tecnología</p>
+<p id="visor-tec" class="visor-desc"></p>
+<div class="visor-acciones">
+<a id="visor-full" href="#" target="_blank" rel="noopener" class="btn-claro">Abrir en pantalla completa</a>
+<a href="#contacto" class="btn-turquesa js-cerrar">Quiero algo así para mi entidad</a>
+</div>
+</aside>
+<div class="visor-marco">
+<div class="visor-cargando" id="visor-cargando">Cargando geovisor…</div>
+<iframe id="visor-iframe" title="Geovisor" allow="fullscreen" loading="lazy"></iframe>
+</div>
+</div>
+</div>
+
+<section class="band">
+<div style="background: rgba(20,39,55,0.82)">
+<div style="max-width: 1200px; margin: 0 auto; padding: 88px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 40px; align-items: center; color: #ffffff">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 48px; line-height: 1.05">Por qué RTGIS</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #dbe6ee">Un equipo interdisciplinario que une la experticia en riesgo y territorio con tecnología geoespacial: lo que entregamos cumple la norma y además queda funcionando en la entidad.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px">
+<div style="border-top: 3px solid #4dbfa4; padding-top: 12px"><h3 style="margin: 0 0 6px; font-size: 17px">Norma primero</h3><p style="margin: 0; font-size: 14px; line-height: 1.55; color: #dbe6ee">Cada entregable responde a la ley y a las guías oficiales.</p></div>
+<div style="border-top: 3px solid #4dbfa4; padding-top: 12px"><h3 style="margin: 0 0 6px; font-size: 17px">Datos que se reutilizan</h3><p style="margin: 0; font-size: 14px; line-height: 1.55; color: #dbe6ee">Geodatabases estandarizadas, no mapas sueltos.</p></div>
+<div style="border-top: 3px solid #4dbfa4; padding-top: 12px"><h3 style="margin: 0 0 6px; font-size: 17px">Campo propio</h3><p style="margin: 0; font-size: 14px; line-height: 1.55; color: #dbe6ee">Topografía y dron sin intermediarios.</p></div>
+<div style="border-top: 3px solid #4dbfa4; padding-top: 12px"><h3 style="margin: 0 0 6px; font-size: 17px">Cobertura nacional</h3><p style="margin: 0; font-size: 14px; line-height: 1.55; color: #dbe6ee">Municipios de todas las categorías y regiones.</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="contacto" style="max-width: 1200px; margin: 0 auto; padding: 96px 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 48px">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<p style="margin: 0; font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; color: #0f7a63; font-weight: 600">Contacto</p>
+<h2 style="margin: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 52px; line-height: 1.05">¿Tu entidad tiene un POT, un PMGRD o un estudio de riesgo pendiente?</h2>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #44566a">Cuéntanos qué necesitas y te enviamos una propuesta técnica y económica.</p>
+<div style="display: flex; flex-direction: column; gap: 10px; font-size: 16px">
+<span><strong>WhatsApp:</strong> <a href="https://wa.me/573145755364" class="js-wa">+57 314 575 5364</a></span>
+<span><strong>Correo:</strong> <a href="mailto:rtgis.sas@gmail.com" class="js-mail">rtgis.sas@gmail.com</a></span>
+<span><strong>Web:</strong> www.rtgis.co</span>
+<span><strong>NIT:</strong> 901.378.651-6</span>
+</div>
+</div>
+<form id="form-contacto" style="background: #f3f6f8; border-radius: 10px; padding: 32px; display: flex; flex-direction: column; gap: 16px">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Nombre<input type="text" name="nombre" required style="padding: 12px; border: 1px solid #c9d3db; border-radius: 6px; font-size: 15px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Entidad o empresa<input type="text" name="entidad" style="padding: 12px; border: 1px solid #c9d3db; border-radius: 6px; font-size: 15px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Correo<input type="email" name="correo" required style="padding: 12px; border: 1px solid #c9d3db; border-radius: 6px; font-size: 15px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Servicio de interés<select name="servicio" style="padding: 12px; border: 1px solid #c9d3db; border-radius: 6px; font-size: 15px"><option>Gestión del riesgo</option><option>Ordenamiento territorial</option><option>Topografía y dron</option><option>SIG y visores</option><option>Capacitación</option><option>PGRD propiedad horizontal</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">Mensaje<textarea name="mensaje" rows="4" style="padding: 12px; border: 1px solid #c9d3db; border-radius: 6px; font-size: 15px"></textarea></label>
+<button type="submit" style="background: #142737; color: #ffffff; border: 0; padding: 15px; border-radius: 6px; font-size: 16px; font-weight: 600; cursor: pointer">Enviar por WhatsApp</button><button type="button" id="btn-correo" style="background: #ffffff; color: #142737; border: 1px solid #142737; padding: 14px; border-radius: 6px; font-size: 16px; font-weight: 600; cursor: pointer">Enviar por correo</button>
+</form>
+</section>
+
+<footer style="background: #142737; color: #dbe6ee">
+<div style="max-width: 1200px; margin: 0 auto; padding: 40px 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; font-size: 14px">
+<img src="img/logo-oscuro.png" alt="RTGIS" style="height: 80px; width: auto; border-radius: 6px">
+<span>RTGIS S.A.S. · Riesgos, Topografía y Sistemas de Información Geográfica</span>
+<span>LinkedIn · Instagram · TikTok: @rtgis.co</span>
+</div>
+</footer>
+
+</div>
+<a class="wa-flotante js-wa" href="https://wa.me/573145755364">WhatsApp</a>
+<script>
+// ===== CONFIGURA AQUÍ TUS DATOS DE CONTACTO =====
+const WHATSAPP = "573145755364";
+const CORREO   = "rtgis.sas@gmail.com";
+// ================================================
+document.querySelectorAll('.js-wa').forEach(a => a.href = 'https://wa.me/' + WHATSAPP);
+document.querySelectorAll('.js-mail').forEach(a => { a.href = 'mailto:' + CORREO; a.textContent = CORREO; });
+const f = document.getElementById('form-contacto');
+function mensaje() {
+  const d = new FormData(f);
+  return `Hola RTGIS, soy ${d.get('nombre')}${d.get('entidad') ? ' de ' + d.get('entidad') : ''}.\nServicio de interés: ${d.get('servicio')}\nCorreo: ${d.get('correo')}\n\n${d.get('mensaje') || ''}`;
+}
+f.addEventListener('submit', e => { e.preventDefault(); window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(mensaje()), '_blank'); });
+document.getElementById('btn-correo').addEventListener('click', () => {
+  if (!f.reportValidity()) return;
+  location.href = 'mailto:' + CORREO + '?subject=' + encodeURIComponent('Solicitud de propuesta - ' + new FormData(f).get('servicio')) + '&body=' + encodeURIComponent(mensaje());
+});
+
+// ===== GEOVISORES =====
+const DEMOS = {
+  medellin: {
+    tag: 'Medellín · Gemelo digital de obra',
+    titulo: 'Torre Río: seguimiento de obra 4D/5D',
+    desc: 'Modelo 3D de una torre de 32 pisos en Ciudad del Río, integrado a la ciudad. Cada componente (núcleo, columnas, losas, muros cortina) tiene fecha programada y estado, de modo que el avance se compara contra el cronograma en cualquier día del proyecto.',
+    pasos: ['Arrastra la línea de tiempo o pulsa Timelapse para ver la obra crecer.', 'Revisa el avance por capa y los elementos atrasados (en rojo).', 'Abre las pestañas Finanzas 5D y Ocupación para ver costos y personas por piso.', 'Consulta las condiciones del sitio: clima y calidad del aire en tiempo real.'],
+    tec: 'ArcGIS Maps SDK for JavaScript, escena 3D, edificios 3D de referencia y clima en tiempo real (Open-Meteo). Datos de obra simulados para la demostración.',
+    url: 'https://lmajin.github.io/torre-rio/index.html?v=t2'
+  },
+  cali: {
+    tag: 'Cali · Riesgo sísmico',
+    titulo: 'Mirador del Sur: ocupación y respuesta ante un sismo',
+    desc: 'Edificio de 23 pisos de uso mixto (vivienda, oficinas, comercio y parqueadero) con la población estimada por piso según la hora del día. Permite simular un sismo y ver cuántas personas estarían expuestas y cómo se organiza la evacuación.',
+    pasos: ['Mueve la hora del día y observa cómo cambia la ocupación por piso.', 'Revisa la población por uso: residentes, empleados y visitantes.', 'Abre la pestaña Sismo para ver el escenario y la población expuesta.', 'Consulta la ficha del edificio y busca un piso específico.'],
+    tec: 'ArcGIS Maps SDK for JavaScript y servicios de ArcGIS Enterprise. Población y escenario sísmico simulados para la demostración.',
+    url: 'https://lmajin.github.io/torre-rio/cali.html'
+  }
+};
+const modal = document.getElementById('visor-modal');
+const ifr = document.getElementById('visor-iframe');
+const cargando = document.getElementById('visor-cargando');
+let ultimoFoco = null;
+function abrirVisor(id) {
+  const d = DEMOS[id];
+  if (!d) { location.hash = '#contacto'; return; }
+  ultimoFoco = document.activeElement;
+  document.getElementById('visor-tag').textContent = d.tag;
+  document.getElementById('visor-titulo').textContent = d.titulo;
+  document.getElementById('visor-desc').textContent = d.desc;
+  document.getElementById('visor-tec').textContent = d.tec;
+  document.getElementById('visor-pasos').innerHTML = d.pasos.map(p => '<li>' + p + '</li>').join('');
+  document.getElementById('visor-full').href = d.url;
+  cargando.style.display = 'flex';
+  ifr.onload = () => { cargando.style.display = 'none'; };
+  ifr.src = d.url;
+  modal.hidden = false;
+  document.body.style.overflow = 'hidden';
+  modal.querySelector('.visor-cerrar').focus();
+}
+function cerrarVisor() {
+  modal.hidden = true;
+  ifr.src = 'about:blank';
+  document.body.style.overflow = '';
+  if (ultimoFoco) ultimoFoco.focus();
+}
+document.querySelectorAll('.demo-card').forEach(b => b.addEventListener('click', () => abrirVisor(b.dataset.demo)));
+modal.querySelector('.visor-cerrar').addEventListener('click', cerrarVisor);
+modal.querySelector('.js-cerrar').addEventListener('click', cerrarVisor);
+modal.addEventListener('click', e => { if (e.target === modal) cerrarVisor(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) cerrarVisor(); });
+</script>
+</body>
+</html>
