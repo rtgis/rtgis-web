@@ -1,0 +1,895 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RTGIS · Riesgos, Topografía y Sistemas de Información Geográfica</title>
+<meta name="description" content="RTGIS S.A.S.: gestión del riesgo de desastres, ordenamiento territorial (POT, PBOT, EOT), topografía con dron, gemelos digitales y soluciones SIG para entidades públicas y privadas en Colombia.">
+<meta property="og:title" content="RTGIS · Riesgos, Topografía y SIG">
+<meta property="og:description" content="Información geográfica para decidir sobre el territorio con seguridad.">
+<meta property="og:image" content="img/og.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="alternate" hreflang="es" href="https://rtgis-web.vercel.app/?lang=es">
+<link rel="alternate" hreflang="en" href="https://rtgis-web.vercel.app/?lang=en">
+<link rel="alternate" hreflang="pt" href="https://rtgis-web.vercel.app/?lang=pt">
+<script>
+// Tema e idioma antes de pintar, para evitar parpadeo
+(function(){
+  var t=null,l=null; try{t=localStorage.getItem('rtgis-tema');l=localStorage.getItem('rtgis-idioma');}catch(e){}
+  if(!t) t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
+  document.documentElement.setAttribute('data-theme',t);
+  var q=new URLSearchParams(location.search).get('lang'); if(q) l=q;
+  if(!l){var n=(navigator.language||'es').slice(0,2); l=(n==='en'||n==='pt')?n:'es';}
+  document.documentElement.lang=l;
+})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#142737;--turq:#4dbfa4;--turq-d:#0f7a63;--acento:#0f7a63;--chip-bg:#e8f6f2;--bg:#fff;--superficie:#fff;--texto:#142737;--suave:#44566a;--linea:#e3e8ec;--fondo:#f5f7f9;--osc-bg:#142737;--osc-tx:#fff;--sombra:rgba(20,39,55,.12);--campo:#c9d3db}
+[data-theme=dark]{--acento:#7fe0c6;--chip-bg:#17332e;--bg:#0d1720;--superficie:#152330;--texto:#e6edf2;--suave:#a9b8c5;--linea:#24384a;--fondo:#111e29;--osc-bg:#e6edf2;--osc-tx:#0d1720;--sombra:rgba(0,0,0,.45);--campo:#34495c}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Nunito Sans',system-ui,sans-serif;color:var(--texto);background:var(--bg);-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+img{max-width:100%;display:block}
+a{color:var(--acento)}
+.cont{max-width:1240px;margin:0 auto;padding:0 24px}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.01em}
+.btn{display:inline-block;background:var(--turq);color:#142737;text-decoration:none;font-weight:700;font-size:16px;padding:14px 26px;border-radius:4px;border:0;cursor:pointer;transition:background .2s;font-family:inherit}
+.btn:hover{background:#3fae94}
+.btn-osc{background:var(--osc-bg);color:var(--osc-tx)}.btn-osc:hover{opacity:.9;background:var(--osc-bg)}
+.btn-borde{background:transparent;border:1.5px solid #fff;color:#fff}.btn-borde:hover{background:rgba(255,255,255,.1)}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--acento);margin:0 0 10px}
+.titulo-c{text-align:center;max-width:900px;margin:0 auto}
+.titulo-c h2{font-size:clamp(28px,3.4vw,40px);line-height:1.2}
+.titulo-c p{font-size:18px;line-height:1.6;color:var(--suave);margin:14px 0 0}
+.ico{width:48px;height:48px;stroke:var(--turq);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.solo-claro{display:block}.solo-oscuro{display:none}
+[data-theme=dark] .solo-claro{display:none}[data-theme=dark] .solo-oscuro{display:block}
+
+/* Encabezado */
+.top{position:sticky;top:0;z-index:60;background:var(--bg);border-bottom:1px solid var(--linea)}
+.top .cont{display:flex;align-items:center;justify-content:space-between;height:76px;gap:20px}
+.top nav{display:flex;align-items:center;gap:24px}
+.top nav a{color:var(--texto);text-decoration:none;font-weight:600;font-size:15px}
+.top nav a:hover{color:var(--acento)}
+.top nav .btn{color:#142737;padding:11px 20px;font-size:15px}
+.ajustes{display:flex;align-items:center;gap:8px}
+.idiomas{display:flex;border:1px solid var(--linea);border-radius:4px;overflow:hidden}
+.idiomas button{background:none;border:0;color:var(--suave);font:700 13px 'Nunito Sans',sans-serif;padding:0 10px;height:36px;min-width:40px;cursor:pointer}
+.idiomas button[aria-pressed=true]{background:var(--turq);color:#142737}
+.tema{width:40px;height:38px;border:1px solid var(--linea);border-radius:4px;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--texto)}
+.tema svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.menu-btn{display:none;background:none;border:0;width:44px;height:44px;cursor:pointer;color:var(--texto)}
+.menu-btn svg{width:28px;height:28px;stroke:currentColor;stroke-width:2}
+
+/* Carrusel */
+.hero{position:relative;height:clamp(520px,78vh,720px);overflow:hidden;background:#0f1f2c}
+.slide{position:absolute;inset:0;opacity:0;transition:opacity .9s ease;background-size:cover;background-position:center}
+.slide.activa{opacity:1;z-index:1}
+.slide::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,31,44,.92) 0%,rgba(15,31,44,.7) 45%,rgba(15,31,44,.15) 100%)}
+.slide .cont{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;gap:20px;color:#fff}
+.slide .eyebrow{color:#7fe0c6}
+.slide h1,.slide h2{font-size:clamp(36px,5vw,60px);line-height:1.08;max-width:760px;font-weight:800}
+.slide p{font-size:clamp(17px,1.6vw,20px);line-height:1.6;max-width:600px;color:#dbe6ee;margin:0}
+.slide .acciones{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.indicadores{position:absolute;z-index:5;left:0;right:0;bottom:34px}
+.indicadores .cont{display:flex;gap:10px}
+.indicadores button{width:64px;height:5px;border:0;border-radius:3px;background:rgba(255,255,255,.35);cursor:pointer;padding:0;position:relative}
+.indicadores button::after{content:"";position:absolute;inset:-14px 0}
+.indicadores button.activa{background:var(--turq)}
+
+.frase{padding:88px 0 56px}
+
+/* Mosaico */
+.mosaico{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.tile{position:relative;display:block;min-height:320px;border-radius:6px;overflow:hidden;color:#fff;text-decoration:none;background:#142737}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.tile:hover img{transform:scale(1.05)}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,31,44,0) 30%,rgba(15,31,44,.92) 100%)}
+.tile .txt{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:26px}
+.tile .chip{display:inline-block;background:rgba(15,31,44,.75);color:#7fe0c6;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:3px;margin-bottom:10px}
+.tile h3{font-size:24px;line-height:1.2;margin-bottom:8px}
+.tile p{margin:0;font-size:15px;line-height:1.5;color:#dbe6ee}
+.tile.oscura{display:flex;flex-direction:column;justify-content:center;padding:32px;gap:14px;border:1px solid #24384a}
+.tile.oscura::after{display:none}
+.tile.oscura h3{font-size:26px}
+.tile.oscura p{color:#b9c8d4;font-size:15px;line-height:1.6;margin:0}
+
+/* Normas */
+.normas{padding:64px 0}
+.normas .fila{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-top:40px}
+.norma{border:1px solid var(--linea);border-radius:6px;padding:22px 18px;display:flex;flex-direction:column;gap:10px;background:var(--superficie)}
+.norma .ico{width:36px;height:36px}
+.norma b{font-size:16px}
+.norma span{font-size:14px;color:var(--suave);line-height:1.45}
+
+/* Geovisores */
+.geo{padding:96px 0;background:var(--fondo)}
+.tabs{display:flex;justify-content:center;border-bottom:1px solid var(--linea);margin:40px 0 44px;flex-wrap:wrap}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:16px 24px;font:600 16px 'Nunito Sans',sans-serif;color:var(--suave);cursor:pointer;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--texto);border-bottom-color:var(--turq)}
+.panel-geo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:56px;align-items:center}
+.panel-geo[hidden]{display:none}
+.geo-img{position:relative;border-radius:8px;overflow:hidden;box-shadow:0 18px 40px var(--sombra);cursor:pointer;border:0;padding:0;display:block;width:100%;background:none}
+.geo-img img{width:100%;aspect-ratio:16/11;object-fit:cover;transition:transform .5s}
+.geo-img:hover img{transform:scale(1.03)}
+.geo-img .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:84px;height:84px;border-radius:50%;background:rgba(77,191,164,.95);display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.geo-img .play svg{width:34px;height:34px;fill:#142737;margin-left:5px}
+.geo-img .play.candado svg{margin-left:0;fill:none;stroke:#142737;stroke-width:2.2}
+.panel-geo h3{font-size:clamp(28px,3vw,38px);line-height:1.15;margin-bottom:16px}
+.panel-geo p{font-size:17px;line-height:1.65;color:var(--suave);margin:0 0 20px}
+.panel-geo ul{margin:0 0 28px;padding:0;list-style:none;display:grid;gap:10px}
+.panel-geo li{display:flex;gap:10px;font-size:16px;line-height:1.45}
+.panel-geo li svg{flex:none;width:22px;height:22px;stroke:var(--acento);fill:none;stroke-width:2.2}
+.cifras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 24px}
+.cifras div{background:var(--superficie);border:1px solid var(--linea);border-radius:6px;padding:14px 16px}
+.cifras b{display:block;font-size:15px;margin-bottom:4px}
+.cifras span{font-size:14px;color:var(--suave)}
+.nota-acceso{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--suave);margin:14px 0 0}
+.nota-acceso svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2}
+.aviso{font-size:13px;color:var(--suave);text-align:center;margin-top:44px}
+
+/* Experiencia */
+.exp{padding:96px 0}
+.exp .mosaico{margin-top:44px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:32px}
+.chips span{background:var(--chip-bg);color:var(--texto);padding:9px 16px;border-radius:999px;font-size:14px;font-weight:600}
+
+/* Proceso */
+.proceso{padding:0 0 96px}
+.pasos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px;margin-top:48px}
+.paso{display:flex;flex-direction:column;gap:12px}
+.paso .num{font-size:14px;font-weight:800;color:var(--acento);letter-spacing:.1em}
+.paso h3{font-size:20px}
+.paso p{margin:0;font-size:15px;line-height:1.6;color:var(--suave)}
+
+/* Sectores */
+.sectores{background:#0a131b;color:#fff;padding:88px 0;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
+.sectores h2{font-size:clamp(30px,3.4vw,40px)}
+.sectores .sub{color:#b9c8d4;font-size:18px;margin:12px 0 0}
+.sect-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:44px 36px;margin-top:52px}
+.sect{display:flex;flex-direction:column;gap:12px}
+.sect h3{font-size:19px}
+.sect p{margin:0;color:#b9c8d4;font-size:15px;line-height:1.55}
+.sect a{color:#7fe0c6;font-weight:700;font-size:15px;text-decoration:none}
+
+/* Contacto */
+.contacto{padding:96px 0;background:var(--fondo)}
+.contacto .cont{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}
+.contacto h2{font-size:clamp(30px,3.4vw,42px);line-height:1.15;margin-bottom:16px}
+.contacto .lead{font-size:18px;line-height:1.6;color:var(--suave);margin:0 0 28px}
+.dato{display:flex;gap:14px;align-items:center;margin-bottom:16px;font-size:17px}
+.dato svg{width:26px;height:26px;stroke:var(--acento);fill:none;stroke-width:1.8;flex:none}
+.dato a{color:var(--texto);font-weight:600;text-decoration:none}
+form{background:var(--superficie);border-radius:8px;padding:32px;display:flex;flex-direction:column;gap:16px;box-shadow:0 10px 30px var(--sombra)}
+label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:700}
+input,select,textarea{padding:13px;border:1px solid var(--campo);border-radius:4px;font:16px 'Nunito Sans',sans-serif;color:var(--texto);background:var(--bg)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--turq);border-color:var(--turq)}
+.botones-form{display:flex;gap:12px;flex-wrap:wrap}
+.botones-form .btn{flex:1;text-align:center}
+
+/* Pie */
+footer{border-top:1px solid var(--linea);padding:64px 0 0}
+.pie-top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:40px}
+.redes{display:flex;gap:10px}
+.redes a{width:40px;height:40px;border-radius:4px;background:var(--osc-bg);display:flex;align-items:center;justify-content:center}
+.redes svg{width:20px;height:20px;fill:var(--osc-tx)}
+.pie-cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;padding-bottom:48px}
+.pie-cols h4{margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--linea);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.pie-cols a{display:block;color:var(--suave);text-decoration:none;font-size:15px;line-height:2}
+.pie-cols a:hover{color:var(--acento)}
+.pie-base{border-top:1px solid var(--linea);padding:22px 0;font-size:14px;color:var(--suave)}
+.pie-base .cont{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+.wa-flotante{position:fixed;right:20px;bottom:20px;background:#25d366;color:#fff;border-radius:999px;padding:14px 20px;font:700 15px 'Nunito Sans',sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.25);z-index:50;display:flex;gap:8px;align-items:center}
+.wa-flotante svg{width:20px;height:20px;fill:#fff}
+
+/* Modales */
+.visor-modal,.login-modal{position:fixed;inset:0;background:rgba(8,16,24,.85);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.visor-modal[hidden],.login-modal[hidden]{display:none}
+.visor-caja{background:var(--superficie);border-radius:10px;overflow:hidden;width:100%;max-width:1500px;height:min(88vh,900px);display:grid;grid-template-columns:360px 1fr}
+.visor-info{position:relative;padding:28px;overflow:auto;border-right:1px solid var(--linea)}
+.visor-info .eyebrow{padding-right:52px}
+.visor-info h3{font-size:28px;line-height:1.15;margin-bottom:12px;padding-right:20px}
+.visor-desc{font-size:15px;line-height:1.6;color:var(--suave);margin:0 0 18px}
+.visor-sub{font-weight:700;font-size:14px;margin:0 0 6px}
+.visor-info ul{margin:0 0 18px;padding-left:18px;font-size:14px;line-height:1.6;color:var(--suave)}
+.visor-acciones{display:flex;flex-direction:column;gap:10px}
+.visor-acciones a{text-align:center}
+.btn-claro{display:block;text-decoration:none;font-weight:700;font-size:15px;padding:13px;border-radius:4px;border:1.5px solid var(--texto);color:var(--texto)}
+.cerrar{position:absolute;top:14px;right:14px;width:44px;height:44px;border:0;border-radius:50%;background:var(--fondo);font-size:28px;line-height:1;cursor:pointer;color:var(--texto)}
+.visor-marco{position:relative;background:#e9eef2}
+.visor-marco iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.visor-cargando{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:#44566a}
+.login-caja{position:relative;background:var(--superficie);border-radius:10px;width:100%;max-width:420px;padding:36px 32px}
+.login-caja h3{font-size:26px;margin-bottom:8px;padding-right:40px}
+.login-caja p{color:var(--suave);font-size:15px;line-height:1.55;margin:0 0 20px}
+.login-caja form{padding:0;box-shadow:none;background:none}
+.login-error{color:#d64545;font-size:14px;font-weight:600;min-height:20px;margin:0}
+[data-theme=dark] .login-error{color:#ff8a8a}
+
+@media (max-width:1100px){.top nav{gap:16px}.top nav a{font-size:14px}}
+@media (max-width:1000px){
+ .mosaico{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .normas .fila{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .sect-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pasos{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .panel-geo{grid-template-columns:1fr;gap:32px}
+ .contacto .cont{grid-template-columns:1fr}
+ .pie-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:960px){
+ .menu-btn{display:block}
+ .top nav{display:none;position:absolute;top:76px;left:0;right:0;background:var(--bg);flex-direction:column;align-items:stretch;gap:0;border-bottom:1px solid var(--linea);padding:8px 24px 20px}
+ .top nav.abierto{display:flex}
+ .top nav a{padding:14px 0;border-bottom:1px solid var(--linea);font-size:16px}
+ .top nav .btn{margin-top:14px;text-align:center;border:0}
+ .visor-modal{padding:0}
+ .visor-caja{height:100vh;border-radius:0;grid-template-columns:1fr;grid-template-rows:auto 1fr}
+ .visor-info{max-height:42vh;border-right:0;border-bottom:1px solid var(--linea)}
+}
+@media (max-width:600px){
+ .mosaico,.normas .fila,.sect-grid,.pasos,.pie-cols,.cifras{grid-template-columns:1fr}
+ .tile{min-height:280px}
+ .tabs button{padding:12px 12px;font-size:14px}
+ .pie-top{flex-direction:column}
+ .wa-flotante span{display:none}
+ .idiomas button{min-width:34px;padding:0 6px}
+ .top .cont{gap:10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-riesgo" viewBox="0 0 48 48"><path d="M24 6 4 41h40L24 6z"/><path d="M24 19v11"/><circle cx="24" cy="35" r="1.2"/></symbol>
+<symbol id="i-pot" viewBox="0 0 48 48"><path d="M6 12l12-5 12 5 12-5v29l-12 5-12-5-12 5z"/><path d="M18 7v29M30 12v29"/></symbol>
+<symbol id="i-dron" viewBox="0 0 48 48"><rect x="18" y="20" width="12" height="8" rx="2"/><path d="M18 22 9 15M30 22l9-7M18 26l-9 7M30 26l9 7"/><ellipse cx="8" cy="13" rx="6" ry="1.6"/><ellipse cx="40" cy="13" rx="6" ry="1.6"/><ellipse cx="8" cy="35" rx="6" ry="1.6"/><ellipse cx="40" cy="35" rx="6" ry="1.6"/><path d="M24 28v5"/></symbol>
+<symbol id="i-sig" viewBox="0 0 48 48"><path d="M24 6 6 15l18 9 18-9z"/><path d="m6 24 18 9 18-9"/><path d="m6 33 18 9 18-9"/></symbol>
+<symbol id="i-capacita" viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="22" rx="2"/><path d="M24 30v6M16 42l8-6 8 6"/><path d="M13 22l7-7 5 5 9-9"/></symbol>
+<symbol id="i-edificio" viewBox="0 0 48 48"><path d="M10 42V8h18v34M28 18h10v24M6 42h36"/><path d="M15 14h3M21 14h3M15 20h3M21 20h3M15 26h3M21 26h3M15 32h3M21 32h3M32 24h2M32 30h2"/></symbol>
+<symbol id="i-ley" viewBox="0 0 48 48"><path d="M12 6h18l8 8v28H12z"/><path d="M30 6v8h8M18 22h14M18 28h14M18 34h9"/></symbol>
+<symbol id="i-agua" viewBox="0 0 48 48"><path d="M24 6s-12 14-12 22a12 12 0 0 0 24 0C36 20 24 6 24 6z"/><path d="M18 30a6 6 0 0 0 6 6"/></symbol>
+<symbol id="i-montana" viewBox="0 0 48 48"><path d="M4 40 18 16l8 12 5-7 13 19z"/><path d="M15 21l3 3 3-3"/></symbol>
+<symbol id="i-red" viewBox="0 0 48 48"><circle cx="24" cy="24" r="17"/><path d="M7 24h34M24 7c5 5 7 11 7 17s-2 12-7 17M24 7c-5 5-7 11-7 17s2 12 7 17"/></symbol>
+<symbol id="i-alcaldia" viewBox="0 0 48 48"><path d="M6 18 24 8l18 10M8 18h32M10 22v14M18 22v14M30 22v14M38 22v14M6 40h36M6 36h36"/></symbol>
+<symbol id="i-hoja" viewBox="0 0 48 48"><path d="M40 8C22 8 10 18 10 32c0 3 1 6 2 8 14 0 28-10 28-32z"/><path d="M12 40c6-10 14-18 22-24"/></symbol>
+<symbol id="i-rayo" viewBox="0 0 48 48"><path d="M27 4 11 27h12l-2 17 16-23H25z"/></symbol>
+<symbol id="i-casa" viewBox="0 0 48 48"><path d="M6 22 24 8l18 14M11 18v22h26V18"/><path d="M20 40V28h8v12"/></symbol>
+<symbol id="i-comunidad" viewBox="0 0 48 48"><circle cx="16" cy="16" r="5"/><circle cx="32" cy="16" r="5"/><path d="M6 38c0-7 4-12 10-12s10 5 10 12M22 38c0-7 4-12 10-12s10 5 10 12"/></symbol>
+<symbol id="i-libro" viewBox="0 0 48 48"><path d="M24 12c-5-4-12-4-18-3v29c6-1 13-1 18 3 5-4 12-4 18-3V9c-6-1-13-1-18 3z"/><path d="M24 12v29"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+<symbol id="i-gps" viewBox="0 0 48 48"><path d="M24 44s14-13 14-24a14 14 0 0 0-28 0c0 11 14 24 14 24z"/><circle cx="24" cy="20" r="5"/></symbol>
+<symbol id="i-candado" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+</defs>
+</svg>
+
+<header class="top">
+<div class="cont">
+<a href="#inicio" aria-label="RTGIS"><img class="solo-claro" src="img/logo.png" alt="RTGIS S.A.S." style="height:58px;width:auto"><img class="solo-oscuro" src="img/logo-blanco.png" alt="RTGIS S.A.S." style="height:58px;width:auto"></a>
+<nav id="menu">
+<a href="#servicios" data-i18n="nav.servicios">Servicios</a>
+<a href="#geovisores" data-i18n="nav.geovisores">Geovisores</a>
+<a href="#experiencia" data-i18n="nav.experiencia">Experiencia</a>
+<a href="#sectores" data-i18n="nav.sectores">Sectores</a>
+<a href="#contacto" class="btn" data-i18n="nav.contacto">Contáctenos</a>
+</nav>
+<div class="ajustes">
+<div class="idiomas" role="group" aria-label="Idioma / Language">
+<button type="button" data-lang="es" aria-pressed="true" title="Español">ES</button>
+<button type="button" data-lang="en" aria-pressed="false" title="English">EN</button>
+<button type="button" data-lang="pt" aria-pressed="false" title="Português">PT</button>
+</div>
+<button type="button" class="tema" id="btn-tema" data-i18n-aria="ui.tema" aria-label="Cambiar entre modo claro y oscuro">
+<svg class="solo-claro" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+<svg class="solo-oscuro" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+</button>
+<button class="menu-btn" data-i18n-aria="ui.menu" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+</div>
+</div>
+</header>
+
+<section class="hero" id="inicio" aria-roledescription="carrusel" aria-label="Destacados">
+<div class="slide activa" style="background-image:url(img/rio-aereo.jpg)">
+<div class="cont">
+<p class="eyebrow" data-i18n="h1.eye">Riesgos · Topografía · SIG</p>
+<h1 data-i18n="h1.t">Información geográfica para decidir sobre el territorio con seguridad</h1>
+<p data-i18n="h1.p">Acompañamos a alcaldías, gobernaciones, corporaciones y empresas en gestión del riesgo, ordenamiento territorial y soluciones SIG, cumpliendo la normatividad colombiana.</p>
+<div class="acciones"><a href="#contacto" class="btn" data-i18n="h1.b1">Solicitar una propuesta</a><a href="#servicios" class="btn btn-borde" data-i18n="h1.b2">Ver servicios</a></div>
+</div>
+</div>
+<div class="slide" style="background-image:url(img/demo-medellin-4d.jpg)" aria-hidden="true">
+<div class="cont">
+<p class="eyebrow" data-i18n="h2.eye">Gemelos digitales</p>
+<h2 data-i18n="h2.t">Tu territorio en 3D, en tiempo real</h2>
+<p data-i18n="h2.p">Explora nuestros geovisores: seguimiento de obra 4D/5D en Medellín, ocupación ante un sismo en Cali y consejos comunitarios en el Cauca.</p>
+<div class="acciones"><a href="#geovisores" class="btn" data-i18n="h2.b">Explorar geovisores</a></div>
+</div>
+</div>
+<div class="slide" style="background-image:url(img/taller.jpg)" aria-hidden="true">
+<div class="cont">
+<p class="eyebrow" data-i18n="h3.eye">Gestión del riesgo</p>
+<h2 data-i18n="h3.t">Planes que se construyen con la comunidad</h2>
+<p data-i18n="h3.p">PMGRD, estudios de amenaza y riesgo, y talleres con consejos de gestión del riesgo y funcionarios.</p>
+<div class="acciones"><a href="#servicios" class="btn" data-i18n="h3.b">Conocer más</a></div>
+</div>
+</div>
+<div class="indicadores"><div class="cont">
+<button aria-label="1" class="activa"></button>
+<button aria-label="2"></button>
+<button aria-label="3"></button>
+</div></div>
+</section>
+
+<section class="frase">
+<div class="cont titulo-c">
+<h2 data-i18n="fr.t">RTGIS une la gestión del riesgo, el ordenamiento territorial y la tecnología geoespacial en un solo equipo.</h2>
+<p data-i18n="fr.p">Del levantamiento en campo al geovisor en línea: información que cumple la norma y queda funcionando en la entidad.</p>
+</div>
+</section>
+
+<section id="servicios" aria-labelledby="t-serv">
+<div class="cont">
+<h2 id="t-serv" class="eyebrow" style="text-align:center;margin-bottom:28px" data-i18n="nav.servicios">Servicios</h2>
+<div class="mosaico">
+<a class="tile" href="#contacto"><img src="img/montana.jpg" alt="" loading="lazy"><div class="txt"><span class="chip">Ley 1523 · Dec. 1807</span><h3 data-i18n="s1.t">Gestión del riesgo de desastres</h3><p data-i18n="s1.p">Estudios básicos y detallados de amenaza, vulnerabilidad y riesgo. Formulación y actualización de PMGRD.</p></div></a>
+<a class="tile" href="#contacto"><img src="img/ciudad.jpg" alt="" loading="lazy"><div class="txt"><span class="chip">Ley 388</span><h3 data-i18n="s2.t">Ordenamiento territorial</h3><p data-i18n="s2.p">Revisión y ajuste de POT, PBOT y EOT: expediente municipal, diagnóstico y cartografía en LADM-COL.</p></div></a>
+<a class="tile" href="#contacto"><img src="img/valle.jpg" alt="" loading="lazy"><div class="txt"><span class="chip" data-i18n="s3.c">Campo propio</span><h3 data-i18n="s3.t">Topografía, dron y cartografía</h3><p data-i18n="s3.p">Levantamientos, vuelos con dron, ortomosaicos y cartografía base y temática.</p></div></a>
+<a class="tile" href="#geovisores"><img src="img/demo-medellin-4d.jpg" alt="" loading="lazy"><div class="txt"><span class="chip">ArcGIS</span><h3 data-i18n="s4.t">SIG y gemelos digitales</h3><p data-i18n="s4.p">Geodatabases, visores web, tableros, captura en campo y administración de ArcGIS Enterprise.</p></div></a>
+<a class="tile" href="#contacto"><img src="img/taller.jpg" alt="" loading="lazy"><div class="txt"><span class="chip" data-i18n="s5.c">Formación</span><h3 data-i18n="s5.t">Capacitación y socialización</h3><p data-i18n="s5.p">Talleres con funcionarios, consejos de gestión del riesgo y comunidades.</p></div></a>
+<a class="tile oscura" href="#contacto"><svg class="ico" aria-hidden="true"><use href="#i-edificio"/></svg><h3 data-i18n="s6.t">Planes de gestión del riesgo para conjuntos y empresas</h3><p data-i18n="s6.p">PGRD para propiedad horizontal y entidades privadas (Decreto 2157 de 2017), con taller práctico incluido.</p><span class="btn" style="align-self:flex-start" data-i18n="s6.b">Cotizar mi PGRD</span></a>
+</div>
+</div>
+</section>
+
+<section class="normas">
+<div class="cont">
+<div class="titulo-c"><h2 data-i18n="no.t">Trabajamos sobre la norma colombiana</h2></div>
+<div class="fila">
+<div class="norma"><svg class="ico" aria-hidden="true"><use href="#i-riesgo"/></svg><b data-i18n="no.1b">Ley 1523 de 2012</b><span data-i18n="no.1">Gestión del riesgo y PMGRD</span></div>
+<div class="norma"><svg class="ico" aria-hidden="true"><use href="#i-agua"/></svg><b data-i18n="no.2b">Decreto 1807 de 2014</b><span data-i18n="no.2">Estudios básicos y detallados</span></div>
+<div class="norma"><svg class="ico" aria-hidden="true"><use href="#i-pot"/></svg><b data-i18n="no.3b">Ley 388 de 1997</b><span data-i18n="no.3">POT, PBOT y EOT</span></div>
+<div class="norma"><svg class="ico" aria-hidden="true"><use href="#i-edificio"/></svg><b data-i18n="no.4b">Decreto 2157 de 2017</b><span data-i18n="no.4">PGRD de entidades privadas</span></div>
+<div class="norma"><svg class="ico" aria-hidden="true"><use href="#i-sig"/></svg><b>LADM-COL</b><span data-i18n="no.5">Modelo de datos del territorio</span></div>
+<div class="norma"><svg class="ico" aria-hidden="true"><use href="#i-gps"/></svg><b>MAGNA-SIRGAS</b><span data-i18n="no.6">Origen nacional CTM12</span></div>
+</div>
+</div>
+</section>
+
+<section class="geo" id="geovisores">
+<div class="cont">
+<div class="titulo-c">
+<p class="eyebrow" data-i18n="g.eye">Geovisores en vivo</p>
+<h2 data-i18n="g.t">De la información al gemelo digital</h2>
+<p data-i18n="g.p">Demostraciones funcionales construidas con tecnología ArcGIS. Ábrelas y prueba los controles.</p>
+</div>
+<div class="tabs" role="tablist" aria-label="Geovisores">
+<button role="tab" id="tab-medellin" aria-controls="p-medellin" aria-selected="true">Torre Río · Medellín</button>
+<button role="tab" id="tab-cali" aria-controls="p-cali" aria-selected="false" tabindex="-1">Mirador del Sur · Cali</button>
+<button role="tab" id="tab-cauca" aria-controls="p-cauca" aria-selected="false" tabindex="-1" data-i18n="cc.tab">Consejos comunitarios · Cauca</button>
+<button role="tab" id="tab-gemelo" aria-controls="p-gemelo" aria-selected="false" tabindex="-1" data-i18n="gu.tab">Gemelo urbano</button>
+</div>
+
+<div class="panel-geo" id="p-medellin" role="tabpanel" aria-labelledby="tab-medellin">
+<button class="geo-img" data-demo="medellin" data-i18n-aria="tr.abrir" aria-label="Abrir el geovisor Torre Río"><img src="img/demo-medellin-4d.jpg" alt="" ><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg></span></button>
+<div>
+<p class="eyebrow" data-i18n="tr.eye">Gemelo digital de obra · 4D/5D</p>
+<h3 data-i18n="tr.t">Torre Río: seguimiento de obra sobre la ciudad en 3D</h3>
+<p data-i18n="tr.p">Cronograma, costos y ocupación de una torre de 32 pisos en Ciudad del Río. Cada componente tiene fecha y estado, y una línea de tiempo compara el avance real contra el programado.</p>
+<ul>
+<li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="tr.l1">Timelapse de la obra día a día</span></li>
+<li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="tr.l2">Finanzas 5D y ocupación por piso</span></li>
+<li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="tr.l3">Clima y calidad del aire en tiempo real</span></li>
+</ul>
+<button class="btn btn-osc" data-demo="medellin" data-i18n="ui.abrir">Abrir geovisor</button>
+</div>
+</div>
+
+<div class="panel-geo" id="p-cali" role="tabpanel" aria-labelledby="tab-cali" hidden>
+<button class="geo-img" data-demo="cali" data-i18n-aria="ms.abrir" aria-label="Abrir el geovisor Mirador del Sur"><img src="img/demo-cali-sismo.jpg" alt=""><span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg></span></button>
+<div>
+<p class="eyebrow" data-i18n="ms.eye">Riesgo sísmico · Edificaciones</p>
+<h3 data-i18n="ms.t">Mirador del Sur: ocupación y respuesta ante un sismo</h3>
+<p data-i18n="ms.p">Edificio de 23 pisos de uso mixto con la población estimada por piso según la hora del día. Simula un sismo y muestra cuántas personas estarían expuestas y cómo se organiza la evacuación.</p>
+<ul>
+<li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="ms.l1">Ocupación por hora: residentes, empleados y visitantes</span></li>
+<li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="ms.l2">Escenario sísmico y población expuesta</span></li>
+<li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="ms.l3">Rutas de evacuación</span></li>
+</ul>
+<button class="btn btn-osc" data-demo="cali" data-i18n="ui.abrir">Abrir geovisor</button>
+</div>
+</div>
+
+<div class="panel-geo" id="p-cauca" role="tabpanel" aria-labelledby="tab-cauca" hidden>
+<button class="geo-img" data-demo="cauca" data-i18n-aria="cc.abrir" aria-label="Abrir el geovisor de los Consejos Comunitarios Bellavista y Curpaq"><img src="img/demo-bellavista-curpaq.jpg" alt=""><span class="play candado"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-candado"/></svg></span></button>
+<div>
+<p class="eyebrow" data-i18n="cc.eye">ArcGIS Experience Builder · Territorios colectivos</p>
+<h3 data-i18n="cc.t">Consejos Comunitarios Bellavista y Curpaq</h3>
+<p data-i18n="cc.p">Visor geográfico para Suárez y Santander de Quilichao (Cauca) que reúne el límite titulado, las veredas, los predios, las amenazas y los aspectos ambientales de los dos consejos comunitarios, con búsqueda por código catastral.</p>
+<div class="cifras">
+<div><b>CC Bellavista</b><span data-i18n="cc.c1">4.931,5 ha · 7 veredas · 650 predios</span></div>
+<div><b>CC Curpaq</b><span data-i18n="cc.c2">5.439,3 ha · 18 veredas · 3.471 predios</span></div>
+</div>
+<ul>
+<li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="cc.l1">Búsqueda de predios por código catastral o lugar</span></li>
+<li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="cc.l2">Capas temáticas de amenazas y aspectos ambientales</span></li>
+<li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="cc.l3">Medición, mapas base e impresión</span></li>
+</ul>
+<button class="btn btn-osc" data-demo="cauca" data-i18n="cc.b">Ingresar al geovisor</button>
+<p class="nota-acceso"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-candado"/></svg><span data-i18n="cc.n">Acceso con usuario invitado.</span></p>
+</div>
+</div>
+
+<div class="panel-geo" id="p-gemelo" role="tabpanel" aria-labelledby="tab-gemelo" hidden>
+<div class="geo-img" style="cursor:default"><img src="img/ciudad.jpg" alt=""></div>
+<div>
+<p class="eyebrow" data-i18n="gu.eye">Gemelo digital urbano · Medellín</p>
+<h3 data-i18n="gu.t">Centro de alarmas y escenarios de riesgo</h3>
+<p data-i18n="gu.p">Monitoreo territorial con alertas, puntos de calor y escenarios de inundación y movimiento en masa, con la población expuesta por barrio y manzana.</p>
+<ul>
+<li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="gu.l1">Tablero de alarmas para todo el país</span></li>
+<li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="gu.l2">Escenarios de inundación y ladera</span></li>
+<li><svg aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="ms.l3">Rutas de evacuación</span></li>
+</ul>
+<a class="btn btn-osc" href="#contacto" data-i18n="gu.b">Solicitar demostración</a>
+</div>
+</div>
+<p class="aviso" data-i18n="g.aviso">Demostraciones con datos simulados o de referencia. No representan información oficial de ninguna entidad.</p>
+</div>
+</section>
+
+<section class="exp" id="experiencia">
+<div class="cont">
+<div class="titulo-c">
+<p class="eyebrow" data-i18n="nav.experiencia">Experiencia</p>
+<h2 data-i18n="ex.t">Trabajo en territorio</h2>
+</div>
+<div class="mosaico">
+<div class="tile"><img src="img/mapa-citronela.jpg" alt="" loading="lazy"><div class="txt"><span class="chip">Buenaventura, Valle</span><h3 data-i18n="ex.1t">Inventario forestal con dron · Citronela</h3><p data-i18n="ex.1p">15 parcelas, fotomosaicos y cartografía temática.</p></div></div>
+<div class="tile"><img src="img/mapa-campo-hermoso.jpg" alt="" loading="lazy"><div class="txt"><span class="chip">Buenaventura, Valle</span><h3 data-i18n="ex.2t">Cartografía y fotogrametría · Campo Hermoso</h3><p data-i18n="ex.2p">19 parcelas en bosque y manglar, con geodatabase.</p></div></div>
+<div class="tile"><img src="img/mapa-saboya.jpg" alt="" loading="lazy"><div class="txt"><span class="chip">Saboyá, Boyacá</span><h3 data-i18n="ex.3t">Cartografía municipal para el EOT</h3><p data-i18n="ex.3p">Localización y estructura veredal del municipio.</p></div></div>
+</div>
+<div class="chips">
+<span>Ciénaga, Magdalena · PMGRD</span>
+<span data-i18n="ex.c2">Yumbo, Valle · Estudio de riesgo río Yumbo</span>
+<span data-i18n="ex.c3">Dagua, Valle · Riesgo y topografía</span>
+<span>Colón Génova y Santacruz, Nariño · EOT</span>
+<span data-i18n="ex.c5">San José del Palmar, Chocó · Topografía</span>
+</div>
+</div>
+</section>
+
+<section class="proceso">
+<div class="cont">
+<div class="titulo-c"><p class="eyebrow" data-i18n="pr.eye">Cómo trabajamos</p><h2 data-i18n="pr.t">Un proceso claro, de la necesidad al entregable</h2></div>
+<div class="pasos">
+<div class="paso"><svg class="ico" aria-hidden="true"><use href="#i-libro"/></svg><span class="num">01</span><h3 data-i18n="pr.1t">Diagnóstico</h3><p data-i18n="pr.1p">Revisamos la información existente, la norma que aplica y lo que la entidad necesita entregar.</p></div>
+<div class="paso"><svg class="ico" aria-hidden="true"><use href="#i-ley"/></svg><span class="num">02</span><h3 data-i18n="pr.2t">Propuesta técnica y económica</h3><p data-i18n="pr.2p">Alcance, matriz de requerimientos, cronograma y costos listos para el proceso de contratación.</p></div>
+<div class="paso"><svg class="ico" aria-hidden="true"><use href="#i-dron"/></svg><span class="num">03</span><h3 data-i18n="pr.3t">Campo y análisis</h3><p data-i18n="pr.3p">Levantamiento, vuelos, captura con formularios móviles, modelación y análisis espacial.</p></div>
+<div class="paso"><svg class="ico" aria-hidden="true"><use href="#i-capacita"/></svg><span class="num">04</span><h3 data-i18n="pr.4t">Entrega y socialización</h3><p data-i18n="pr.4p">Documento técnico, cartografía, geodatabase y visor web, con taller de apropiación.</p></div>
+</div>
+</div>
+</section>
+
+<section class="sectores" id="sectores">
+<div class="cont">
+<h2 data-i18n="nav.sectores">Sectores</h2>
+<p class="sub" data-i18n="se.p">La información geográfica impulsa mejores decisiones en cada tipo de organización.</p>
+<div class="sect-grid">
+<div class="sect"><svg class="ico" aria-hidden="true"><use href="#i-alcaldia"/></svg><h3 data-i18n="se.1t">Alcaldías</h3><p data-i18n="se.1p">POT, PMGRD, estratificación, visores municipales y expediente.</p><a href="#contacto" data-i18n="se.mas">Conozca más</a></div>
+<div class="sect"><svg class="ico" aria-hidden="true"><use href="#i-red"/></svg><h3 data-i18n="se.2t">Gobernaciones</h3><p data-i18n="se.2p">Información departamental, gestión del riesgo regional y seguimiento a proyectos.</p><a href="#contacto" data-i18n="se.mas">Conozca más</a></div>
+<div class="sect"><svg class="ico" aria-hidden="true"><use href="#i-hoja"/></svg><h3 data-i18n="se.3t">Corporaciones autónomas</h3><p data-i18n="se.3p">Determinantes ambientales, cuencas, áreas protegidas y monitoreo.</p><a href="#contacto" data-i18n="se.mas">Conozca más</a></div>
+<div class="sect"><svg class="ico" aria-hidden="true"><use href="#i-rayo"/></svg><h3 data-i18n="se.4t">Servicios públicos</h3><p data-i18n="se.4p">Redes, activos y priorización de inversiones sobre el mapa.</p><a href="#contacto" data-i18n="se.mas">Conozca más</a></div>
+<div class="sect"><svg class="ico" aria-hidden="true"><use href="#i-edificio"/></svg><h3 data-i18n="se.5t">Construcción e infraestructura</h3><p data-i18n="se.5p">Topografía, seguimiento de obra 4D/5D y análisis de sitio.</p><a href="#contacto" data-i18n="se.mas">Conozca más</a></div>
+<div class="sect"><svg class="ico" aria-hidden="true"><use href="#i-casa"/></svg><h3 data-i18n="se.6t">Propiedad horizontal</h3><p data-i18n="se.6p">Planes de gestión del riesgo y emergencias para conjuntos residenciales.</p><a href="#contacto" data-i18n="se.mas">Conozca más</a></div>
+<div class="sect"><svg class="ico" aria-hidden="true"><use href="#i-comunidad"/></svg><h3 data-i18n="se.7t">Comunidades y ONG</h3><p data-i18n="se.7p">Inventarios forestales, cartografía social y territorios colectivos.</p><a href="#contacto" data-i18n="se.mas">Conozca más</a></div>
+<div class="sect"><svg class="ico" aria-hidden="true"><use href="#i-montana"/></svg><h3 data-i18n="se.8t">Ambiental</h3><p data-i18n="se.8p">Información geográfica para estudios de impacto ambiental y licenciamiento.</p><a href="#contacto" data-i18n="se.mas">Conozca más</a></div>
+</div>
+</div>
+</section>
+
+<section class="contacto" id="contacto">
+<div class="cont">
+<div>
+<p class="eyebrow" data-i18n="co.eye">Contacto</p>
+<h2 data-i18n="co.t">¿Tu entidad tiene un POT, un PMGRD o un estudio de riesgo pendiente?</h2>
+<p class="lead" data-i18n="co.p">Cuéntanos qué necesitas y te enviamos una propuesta técnica y económica.</p>
+<div class="dato"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5v3a2 2 0 0 1-2.2 2A19 19 0 0 1 3.5 5.2 2 2 0 0 1 5.5 3h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L9.4 10.9a16 16 0 0 0 3.7 3.7l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><a href="https://wa.me/573145755364">+57 314 575 5364</a></div>
+<div class="dato"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><a href="mailto:rtgis.sas@gmail.com">rtgis.sas@gmail.com</a></div>
+<div class="dato"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-i18n="co.ub">Colombia · cobertura nacional</span></div>
+</div>
+<form id="form-contacto">
+<label><span data-i18n="f.nombre">Nombre</span><input type="text" name="nombre" required autocomplete="name"></label>
+<label><span data-i18n="f.entidad">Entidad o empresa</span><input type="text" name="entidad" autocomplete="organization"></label>
+<label><span data-i18n="f.correo">Correo</span><input type="email" name="correo" required autocomplete="email"></label>
+<label><span data-i18n="f.servicio">Servicio de interés</span><select name="servicio">
+<option data-i18n="s1.t">Gestión del riesgo de desastres</option><option data-i18n="s2.t">Ordenamiento territorial</option><option data-i18n="s3.t">Topografía, dron y cartografía</option><option data-i18n="s4.t">SIG y gemelos digitales</option><option data-i18n="s5.t">Capacitación y socialización</option><option data-i18n="f.pgrd">PGRD propiedad horizontal</option>
+</select></label>
+<label><span data-i18n="f.mensaje">Mensaje</span><textarea name="mensaje" rows="4"></textarea></label>
+<div class="botones-form"><button type="submit" class="btn btn-osc" data-i18n="f.wa">Enviar por WhatsApp</button><button type="button" id="btn-correo" class="btn" data-i18n="f.mail">Enviar por correo</button></div>
+</form>
+</div>
+</section>
+
+<footer>
+<div class="cont">
+<div class="pie-top">
+<img class="solo-claro" src="img/logo.png" alt="RTGIS S.A.S." style="height:72px;width:auto"><img class="solo-oscuro" src="img/logo-blanco.png" alt="RTGIS S.A.S." style="height:72px;width:auto">
+<div class="redes">
+<a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.5c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9V21H9z"/></svg></a>
+<a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 3c-2.4 0-2.7 0-3.7.1-3.3.1-4.9 1.8-5.1 5.1C3 9.3 3 9.6 3 12s0 2.7.1 3.7c.2 3.3 1.8 4.9 5.1 5.1 1 .1 1.3.1 3.7.1s2.7 0 3.7-.1c3.3-.2 4.9-1.8 5.1-5.1.1-1 .1-1.3.1-3.7s0-2.7-.1-3.7c-.2-3.3-1.8-4.9-5.1-5.1C14.7 3 14.4 3 12 3z"/></svg></a>
+<a href="#" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3c.4 2.2 1.8 3.6 4 3.8v3.1c-1.5 0-2.8-.4-4-1.2v6.1A5.8 5.8 0 1 1 10.7 9v3.2a2.6 2.6 0 1 0 2.6 2.6V3z"/></svg></a>
+</div>
+</div>
+<div class="pie-cols">
+<div><h4 data-i18n="nav.servicios">Servicios</h4><a href="#servicios" data-i18n="s1.t">Gestión del riesgo de desastres</a><a href="#servicios" data-i18n="s2.t">Ordenamiento territorial</a><a href="#servicios" data-i18n="s3.t">Topografía, dron y cartografía</a><a href="#servicios" data-i18n="s4.t">SIG y gemelos digitales</a></div>
+<div><h4 data-i18n="nav.geovisores">Geovisores</h4><a href="#geovisores">Torre Río · Medellín</a><a href="#geovisores">Mirador del Sur · Cali</a><a href="#geovisores" data-i18n="cc.tab">Consejos comunitarios · Cauca</a><a href="#geovisores" data-i18n="gu.tab">Gemelo urbano</a></div>
+<div><h4 data-i18n="pie.comp">Compañía</h4><a href="#experiencia" data-i18n="nav.experiencia">Experiencia</a><a href="#sectores" data-i18n="nav.sectores">Sectores</a><a href="#contacto" data-i18n="pie.trab">Trabaja con nosotros</a></div>
+<div><h4 data-i18n="co.eye">Contacto</h4><a href="https://wa.me/573145755364">WhatsApp +57 314 575 5364</a><a href="mailto:rtgis.sas@gmail.com">rtgis.sas@gmail.com</a></div>
+</div>
+</div>
+<div class="pie-base"><div class="cont"><span data-i18n="pie.der">© RTGIS S.A.S. · Riesgos, Topografía y Sistemas de Información Geográfica</span><span>NIT 901.378.651-6 · Colombia</span></div></div>
+</footer>
+
+<a class="wa-flotante" href="https://wa.me/573145755364" data-i18n-aria="ui.wa" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15l-1.4 5 5.2-1.4A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.1-4.7-4-4.8-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.4.1.1.1.6-.1 1.2z"/></svg><span>WhatsApp</span></a>
+
+<div id="login-modal" class="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-titulo" hidden>
+<div class="login-caja">
+<button type="button" class="cerrar" id="login-cerrar" data-i18n-aria="ui.cerrar" aria-label="Cerrar">&times;</button>
+<h3 id="login-titulo" data-i18n="lg.t">Acceso para invitados</h3>
+<p data-i18n="lg.p">Ingresa con el usuario y la contraseña que te compartimos para ver el alcance de este desarrollo.</p>
+<form id="form-login">
+<label><span data-i18n="lg.u">Usuario</span><input type="text" name="usuario" autocomplete="username" required></label>
+<label><span data-i18n="lg.c">Contraseña</span><input type="password" name="clave" autocomplete="current-password" required></label>
+<p class="login-error" id="login-error" role="alert"></p>
+<button type="submit" class="btn btn-osc" data-i18n="lg.b">Ingresar</button>
+</form>
+</div>
+</div>
+
+<div id="visor-modal" class="visor-modal" role="dialog" aria-modal="true" aria-labelledby="visor-titulo" hidden>
+<div class="visor-caja">
+<aside class="visor-info">
+<button type="button" class="cerrar" id="visor-cerrar" data-i18n-aria="ui.cerrar" aria-label="Cerrar">&times;</button>
+<p class="eyebrow" id="visor-tag"></p>
+<h3 id="visor-titulo"></h3>
+<p id="visor-desc" class="visor-desc"></p>
+<p class="visor-sub" data-i18n="vm.que">Qué puedes hacer</p>
+<ul id="visor-pasos"></ul>
+<p class="visor-sub" data-i18n="vm.tec">Tecnología</p>
+<p id="visor-tec" class="visor-desc"></p>
+<div class="visor-acciones">
+<a id="visor-full" href="#" target="_blank" rel="noopener" class="btn-claro" data-i18n="vm.full">Abrir en pantalla completa</a>
+<a href="#contacto" class="btn js-cerrar" data-i18n="vm.quiero">Quiero algo así para mi entidad</a>
+</div>
+</aside>
+<div class="visor-marco">
+<div class="visor-cargando" id="visor-cargando" data-i18n="vm.carg">Cargando geovisor…</div>
+<iframe id="visor-iframe" title="Geovisor" allow="fullscreen; geolocation"></iframe>
+</div>
+</div>
+</div>
+
+<script>
+// ===================== TEXTOS (ES / EN / PT) =====================
+const T = {
+ 'nav.servicios':{en:'Services',pt:'Serviços'},
+ 'nav.geovisores':{en:'Geoviewers',pt:'Geovisualizadores'},
+ 'nav.experiencia':{en:'Experience',pt:'Experiência'},
+ 'nav.sectores':{en:'Sectors',pt:'Setores'},
+ 'nav.contacto':{en:'Contact us',pt:'Fale conosco'},
+ 'ui.tema':{en:'Switch between light and dark mode',pt:'Alternar entre modo claro e escuro'},
+ 'ui.menu':{en:'Open menu',pt:'Abrir menu'},
+ 'ui.abrir':{en:'Open geoviewer',pt:'Abrir geovisualizador'},
+ 'ui.cerrar':{en:'Close',pt:'Fechar'},
+ 'ui.wa':{en:'Message us on WhatsApp',pt:'Fale conosco no WhatsApp'},
+ 'h1.eye':{en:'Risk · Surveying · GIS',pt:'Riscos · Topografia · SIG'},
+ 'h1.t':{en:'Geographic information to make confident decisions about the territory',pt:'Informação geográfica para decidir sobre o território com segurança'},
+ 'h1.p':{en:'We support municipalities, departmental governments, environmental authorities and companies in disaster risk management, land-use planning and GIS solutions, in line with Colombian regulations.',pt:'Apoiamos prefeituras, governos departamentais, corporações ambientais e empresas em gestão de riscos, ordenamento territorial e soluções SIG, de acordo com a regulamentação colombiana.'},
+ 'h1.b1':{en:'Request a proposal',pt:'Solicitar uma proposta'},
+ 'h1.b2':{en:'View services',pt:'Ver serviços'},
+ 'h2.eye':{en:'Digital twins',pt:'Gêmeos digitais'},
+ 'h2.t':{en:'Your territory in 3D, in real time',pt:'Seu território em 3D, em tempo real'},
+ 'h2.p':{en:'Explore our geoviewers: 4D/5D construction tracking in Medellín, building occupancy during an earthquake in Cali and Afro-Colombian community councils in Cauca.',pt:'Explore nossos geovisualizadores: acompanhamento de obra 4D/5D em Medellín, ocupação de um edifício diante de um sismo em Cali e conselhos comunitários no Cauca.'},
+ 'h2.b':{en:'Explore geoviewers',pt:'Explorar geovisualizadores'},
+ 'h3.eye':{en:'Risk management',pt:'Gestão de riscos'},
+ 'h3.t':{en:'Plans built together with the community',pt:'Planos construídos com a comunidade'},
+ 'h3.p':{en:'Municipal risk management plans (PMGRD), hazard and risk studies, and workshops with risk councils and public officials.',pt:'Planos municipais de gestão de riscos (PMGRD), estudos de ameaça e risco, e oficinas com conselhos de gestão de riscos e servidores públicos.'},
+ 'h3.b':{en:'Learn more',pt:'Saiba mais'},
+ 'fr.t':{en:'RTGIS brings risk management, land-use planning and geospatial technology together in one team.',pt:'A RTGIS une gestão de riscos, ordenamento territorial e tecnologia geoespacial em uma só equipe.'},
+ 'fr.p':{en:'From field surveys to online geoviewers: information that meets regulations and keeps working inside the organization.',pt:'Do levantamento em campo ao geovisualizador online: informação que cumpre a norma e continua funcionando na instituição.'},
+ 's1.t':{en:'Disaster risk management',pt:'Gestão de riscos de desastres'},
+ 's1.p':{en:'Basic and detailed hazard, vulnerability and risk studies. Preparation and updating of municipal risk management plans (PMGRD).',pt:'Estudos básicos e detalhados de ameaça, vulnerabilidade e risco. Elaboração e atualização de PMGRD.'},
+ 's2.t':{en:'Land-use planning',pt:'Ordenamento territorial'},
+ 's2.p':{en:'Review and update of land-use plans (POT, PBOT, EOT): municipal records, diagnosis and LADM-COL cartography.',pt:'Revisão e ajuste de planos de ordenamento (POT, PBOT, EOT): expediente municipal, diagnóstico e cartografia em LADM-COL.'},
+ 's3.c':{en:'In-house fieldwork',pt:'Campo próprio'},
+ 's3.t':{en:'Surveying, drones and mapping',pt:'Topografia, drone e cartografia'},
+ 's3.p':{en:'Topographic surveys, drone flights, orthomosaics, and base and thematic maps.',pt:'Levantamentos, voos com drone, ortomosaicos e cartografia base e temática.'},
+ 's4.t':{en:'GIS and digital twins',pt:'SIG e gêmeos digitais'},
+ 's4.p':{en:'Geodatabases, web viewers, dashboards, field data collection and ArcGIS Enterprise administration.',pt:'Geodatabases, visualizadores web, painéis, coleta em campo e administração do ArcGIS Enterprise.'},
+ 's5.c':{en:'Training',pt:'Formação'},
+ 's5.t':{en:'Training and outreach',pt:'Capacitação e socialização'},
+ 's5.p':{en:'Workshops with public officials, risk management councils and communities.',pt:'Oficinas com servidores públicos, conselhos de gestão de riscos e comunidades.'},
+ 's6.t':{en:'Risk management plans for residential complexes and companies',pt:'Planos de gestão de riscos para condomínios e empresas'},
+ 's6.p':{en:'Risk management plans for condominiums and private organizations (Decree 2157 of 2017), including a hands-on workshop.',pt:'Planos de gestão de riscos para condomínios e entidades privadas (Decreto 2157 de 2017), com oficina prática incluída.'},
+ 's6.b':{en:'Get a quote',pt:'Solicitar orçamento'},
+ 'no.t':{en:'We work on the basis of Colombian regulations',pt:'Trabalhamos com base na norma colombiana'},
+ 'no.1b':{en:'Law 1523 of 2012',pt:'Lei 1523 de 2012'},'no.1':{en:'Risk management and PMGRD',pt:'Gestão de riscos e PMGRD'},
+ 'no.2b':{en:'Decree 1807 of 2014',pt:'Decreto 1807 de 2014'},'no.2':{en:'Basic and detailed studies',pt:'Estudos básicos e detalhados'},
+ 'no.3b':{en:'Law 388 of 1997',pt:'Lei 388 de 1997'},'no.3':{en:'Land-use plans POT, PBOT, EOT',pt:'Planos POT, PBOT e EOT'},
+ 'no.4b':{en:'Decree 2157 of 2017',pt:'Decreto 2157 de 2017'},'no.4':{en:'Private-sector risk plans',pt:'Planos de risco de entidades privadas'},
+ 'no.5':{en:'Land data model',pt:'Modelo de dados do território'},
+ 'no.6':{en:'National CTM12 origin',pt:'Origem nacional CTM12'},
+ 'g.eye':{en:'Live geoviewers',pt:'Geovisualizadores ao vivo'},
+ 'g.t':{en:'From information to digital twin',pt:'Da informação ao gêmeo digital'},
+ 'g.p':{en:'Working demos built with ArcGIS technology. Open them and try the controls.',pt:'Demonstrações funcionais feitas com tecnologia ArcGIS. Abra e teste os controles.'},
+ 'g.aviso':{en:'Demos with simulated or reference data. They do not represent official information from any organization.',pt:'Demonstrações com dados simulados ou de referência. Não representam informação oficial de nenhuma entidade.'},
+ 'tr.abrir':{en:'Open the Torre Río geoviewer',pt:'Abrir o geovisualizador Torre Río'},
+ 'tr.eye':{en:'Construction digital twin · 4D/5D',pt:'Gêmeo digital de obra · 4D/5D'},
+ 'tr.t':{en:'Torre Río: construction tracking over the city in 3D',pt:'Torre Río: acompanhamento de obra sobre a cidade em 3D'},
+ 'tr.p':{en:'Schedule, costs and occupancy of a 32-storey tower in Ciudad del Río. Every component has a date and status, and a timeline compares actual progress against the plan.',pt:'Cronograma, custos e ocupação de uma torre de 32 andares em Ciudad del Río. Cada componente tem data e status, e uma linha do tempo compara o avanço real com o planejado.'},
+ 'tr.l1':{en:'Day-by-day construction timelapse',pt:'Timelapse da obra dia a dia'},
+ 'tr.l2':{en:'5D finances and occupancy by floor',pt:'Finanças 5D e ocupação por andar'},
+ 'tr.l3':{en:'Real-time weather and air quality',pt:'Clima e qualidade do ar em tempo real'},
+ 'ms.abrir':{en:'Open the Mirador del Sur geoviewer',pt:'Abrir o geovisualizador Mirador del Sur'},
+ 'ms.eye':{en:'Seismic risk · Buildings',pt:'Risco sísmico · Edificações'},
+ 'ms.t':{en:'Mirador del Sur: occupancy and earthquake response',pt:'Mirador del Sur: ocupação e resposta a um sismo'},
+ 'ms.p':{en:'A 23-storey mixed-use building with estimated population per floor by time of day. It simulates an earthquake and shows how many people would be exposed and how evacuation is organized.',pt:'Edifício de 23 andares de uso misto com a população estimada por andar conforme a hora do dia. Simula um sismo e mostra quantas pessoas estariam expostas e como a evacuação é organizada.'},
+ 'ms.l1':{en:'Hourly occupancy: residents, employees and visitors',pt:'Ocupação por hora: moradores, funcionários e visitantes'},
+ 'ms.l2':{en:'Earthquake scenario and exposed population',pt:'Cenário sísmico e população exposta'},
+ 'ms.l3':{en:'Evacuation routes',pt:'Rotas de evacuação'},
+ 'cc.tab':{en:'Community councils · Cauca',pt:'Conselhos comunitários · Cauca'},
+ 'cc.abrir':{en:'Open the Bellavista and Curpaq community councils geoviewer',pt:'Abrir o geovisualizador dos conselhos comunitários Bellavista e Curpaq'},
+ 'cc.eye':{en:'ArcGIS Experience Builder · Collective territories',pt:'ArcGIS Experience Builder · Territórios coletivos'},
+ 'cc.t':{en:'Bellavista and Curpaq Community Councils',pt:'Conselhos Comunitários Bellavista e Curpaq'},
+ 'cc.p':{en:'A geoviewer for Suárez and Santander de Quilichao (Cauca) that brings together the titled boundary, rural districts, land parcels, hazards and environmental features of both Afro-Colombian community councils, with search by cadastral code.',pt:'Geovisualizador para Suárez e Santander de Quilichao (Cauca) que reúne o limite titulado, as veredas, os imóveis, as ameaças e os aspectos ambientais dos dois conselhos comunitários afro-colombianos, com busca por código cadastral.'},
+ 'cc.c1':{en:'4,931.5 ha · 7 rural districts · 650 parcels',pt:'4.931,5 ha · 7 veredas · 650 imóveis'},
+ 'cc.c2':{en:'5,439.3 ha · 18 rural districts · 3,471 parcels',pt:'5.439,3 ha · 18 veredas · 3.471 imóveis'},
+ 'cc.l1':{en:'Parcel search by cadastral code or place',pt:'Busca de imóveis por código cadastral ou local'},
+ 'cc.l2':{en:'Thematic layers on hazards and environment',pt:'Camadas temáticas de ameaças e aspectos ambientais'},
+ 'cc.l3':{en:'Measurement, basemaps and printing',pt:'Medição, mapas base e impressão'},
+ 'cc.b':{en:'Enter the geoviewer',pt:'Entrar no geovisualizador'},
+ 'cc.n':{en:'Guest user access.',pt:'Acesso com usuário convidado.'},
+ 'gu.tab':{en:'Urban twin',pt:'Gêmeo urbano'},
+ 'gu.eye':{en:'Urban digital twin · Medellín',pt:'Gêmeo digital urbano · Medellín'},
+ 'gu.t':{en:'Alarm center and risk scenarios',pt:'Central de alarmes e cenários de risco'},
+ 'gu.p':{en:'Territorial monitoring with alerts, fire hotspots, and flood and landslide scenarios, with exposed population by neighborhood and block.',pt:'Monitoramento territorial com alertas, focos de calor e cenários de inundação e deslizamento, com a população exposta por bairro e quadra.'},
+ 'gu.l1':{en:'Nationwide alarm dashboard',pt:'Painel de alarmes para todo o país'},
+ 'gu.l2':{en:'Flood and landslide scenarios',pt:'Cenários de inundação e encosta'},
+ 'gu.b':{en:'Request a demo',pt:'Solicitar demonstração'},
+ 'ex.t':{en:'Fieldwork across the territory',pt:'Trabalho no território'},
+ 'ex.1t':{en:'Drone-based forest inventory · Citronela',pt:'Inventário florestal com drone · Citronela'},
+ 'ex.1p':{en:'15 plots, photomosaics and thematic maps.',pt:'15 parcelas, fotomosaicos e cartografia temática.'},
+ 'ex.2t':{en:'Mapping and photogrammetry · Campo Hermoso',pt:'Cartografia e fotogrametria · Campo Hermoso'},
+ 'ex.2p':{en:'19 plots in forest and mangrove, with geodatabase.',pt:'19 parcelas em floresta e manguezal, com geodatabase.'},
+ 'ex.3t':{en:'Municipal mapping for the land-use plan',pt:'Cartografia municipal para o plano de ordenamento'},
+ 'ex.3p':{en:'Location and rural district structure of the municipality.',pt:'Localização e estrutura de veredas do município.'},
+ 'ex.c2':{en:'Yumbo, Valle · Yumbo river risk study',pt:'Yumbo, Valle · Estudo de risco do rio Yumbo'},
+ 'ex.c3':{en:'Dagua, Valle · Risk and surveying',pt:'Dagua, Valle · Risco e topografia'},
+ 'ex.c5':{en:'San José del Palmar, Chocó · Surveying',pt:'San José del Palmar, Chocó · Topografia'},
+ 'pr.eye':{en:'How we work',pt:'Como trabalhamos'},
+ 'pr.t':{en:'A clear process, from need to deliverable',pt:'Um processo claro, da necessidade à entrega'},
+ 'pr.1t':{en:'Diagnosis',pt:'Diagnóstico'},
+ 'pr.1p':{en:'We review existing information, the applicable regulations and what the organization needs to deliver.',pt:'Revisamos a informação existente, a norma aplicável e o que a instituição precisa entregar.'},
+ 'pr.2t':{en:'Technical and financial proposal',pt:'Proposta técnica e econômica'},
+ 'pr.2p':{en:'Scope, requirements matrix, schedule and costs ready for the procurement process.',pt:'Escopo, matriz de requisitos, cronograma e custos prontos para o processo de contratação.'},
+ 'pr.3t':{en:'Fieldwork and analysis',pt:'Campo e análise'},
+ 'pr.3p':{en:'Surveys, flights, mobile data collection, modeling and spatial analysis.',pt:'Levantamento, voos, coleta com formulários móveis, modelagem e análise espacial.'},
+ 'pr.4t':{en:'Delivery and outreach',pt:'Entrega e socialização'},
+ 'pr.4p':{en:'Technical report, maps, geodatabase and web viewer, with a hands-on adoption workshop.',pt:'Documento técnico, cartografia, geodatabase e visualizador web, com oficina de apropriação.'},
+ 'se.p':{en:'Geographic information drives better decisions in every kind of organization.',pt:'A informação geográfica impulsiona melhores decisões em todo tipo de organização.'},
+ 'se.mas':{en:'Learn more',pt:'Saiba mais'},
+ 'se.1t':{en:'Municipalities',pt:'Prefeituras'},'se.1p':{en:'Land-use plans, risk plans, socioeconomic stratification, municipal viewers and records.',pt:'Planos de ordenamento, planos de risco, estratificação, visualizadores municipais e expediente.'},
+ 'se.2t':{en:'Departmental governments',pt:'Governos departamentais'},'se.2p':{en:'Departmental information, regional risk management and project monitoring.',pt:'Informação departamental, gestão regional de riscos e acompanhamento de projetos.'},
+ 'se.3t':{en:'Environmental authorities',pt:'Corporações ambientais'},'se.3p':{en:'Environmental determinants, watersheds, protected areas and monitoring.',pt:'Determinantes ambientais, bacias, áreas protegidas e monitoramento.'},
+ 'se.4t':{en:'Utilities',pt:'Serviços públicos'},'se.4p':{en:'Networks, assets and investment prioritization on the map.',pt:'Redes, ativos e priorização de investimentos no mapa.'},
+ 'se.5t':{en:'Construction and infrastructure',pt:'Construção e infraestrutura'},'se.5p':{en:'Surveying, 4D/5D construction tracking and site analysis.',pt:'Topografia, acompanhamento de obra 4D/5D e análise de local.'},
+ 'se.6t':{en:'Residential complexes',pt:'Condomínios'},'se.6p':{en:'Risk management and emergency plans for residential complexes.',pt:'Planos de gestão de riscos e emergências para condomínios residenciais.'},
+ 'se.7t':{en:'Communities and NGOs',pt:'Comunidades e ONGs'},'se.7p':{en:'Forest inventories, participatory mapping and collective territories.',pt:'Inventários florestais, cartografia social e territórios coletivos.'},
+ 'se.8t':{en:'Environmental',pt:'Ambiental'},'se.8p':{en:'Geographic information for environmental impact studies and permitting.',pt:'Informação geográfica para estudos de impacto ambiental e licenciamento.'},
+ 'co.eye':{en:'Contact',pt:'Contato'},
+ 'co.t':{en:'Does your organization have a pending land-use plan, risk plan or risk study?',pt:'Sua instituição tem um plano de ordenamento, um plano de riscos ou um estudo de risco pendente?'},
+ 'co.p':{en:'Tell us what you need and we will send you a technical and financial proposal.',pt:'Conte o que você precisa e enviaremos uma proposta técnica e econômica.'},
+ 'co.ub':{en:'Colombia · nationwide coverage',pt:'Colômbia · cobertura nacional'},
+ 'f.nombre':{en:'Name',pt:'Nome'},
+ 'f.entidad':{en:'Organization or company',pt:'Instituição ou empresa'},
+ 'f.correo':{en:'Email',pt:'E-mail'},
+ 'f.servicio':{en:'Service of interest',pt:'Serviço de interesse'},
+ 'f.pgrd':{en:'Risk plan for residential complexes',pt:'Plano de riscos para condomínios'},
+ 'f.mensaje':{en:'Message',pt:'Mensagem'},
+ 'f.wa':{en:'Send via WhatsApp',pt:'Enviar pelo WhatsApp'},
+ 'f.mail':{en:'Send via email',pt:'Enviar por e-mail'},
+ 'pie.comp':{en:'Company',pt:'Empresa'},
+ 'pie.trab':{en:'Work with us',pt:'Trabalhe conosco'},
+ 'pie.der':{en:'© RTGIS S.A.S. · Risk, Surveying and Geographic Information Systems',pt:'© RTGIS S.A.S. · Riscos, Topografia e Sistemas de Informação Geográfica'},
+ 'lg.t':{en:'Guest access',pt:'Acesso para convidados'},
+ 'lg.p':{en:'Sign in with the username and password we shared with you to see the scope of this development.',pt:'Entre com o usuário e a senha que compartilhamos com você para ver o alcance deste desenvolvimento.'},
+ 'lg.u':{en:'Username',pt:'Usuário'},
+ 'lg.c':{en:'Password',pt:'Senha'},
+ 'lg.b':{en:'Sign in',pt:'Entrar'},
+ 'lg.err':{es:'Usuario o contraseña incorrectos.',en:'Incorrect username or password.',pt:'Usuário ou senha incorretos.'},
+ 'vm.que':{en:'What you can do',pt:'O que você pode fazer'},
+ 'vm.tec':{en:'Technology',pt:'Tecnologia'},
+ 'vm.full':{en:'Open full screen',pt:'Abrir em tela cheia'},
+ 'vm.quiero':{en:'I want something like this',pt:'Quero algo assim para minha instituição'},
+ 'vm.carg':{en:'Loading geoviewer…',pt:'Carregando geovisualizador…'}
+};
+
+// Textos de cada geovisor dentro de la ventana
+const DEMOS = {
+  medellin: {
+    url: 'https://lmajin.github.io/torre-rio/index.html?v=t2',
+    es: { tag:'Medellín · Gemelo digital de obra', titulo:'Torre Río: seguimiento de obra 4D/5D',
+      desc:'Modelo 3D de una torre de 32 pisos en Ciudad del Río, integrado a la ciudad. Cada componente (núcleo, columnas, losas, muros cortina) tiene fecha programada y estado, de modo que el avance se compara contra el cronograma en cualquier día del proyecto.',
+      pasos:['Arrastra la línea de tiempo o pulsa Timelapse para ver la obra crecer.','Revisa el avance por capa y los elementos atrasados (en rojo).','Abre las pestañas Finanzas 5D y Ocupación para ver costos y personas por piso.','Consulta las condiciones del sitio: clima y calidad del aire en tiempo real.'],
+      tec:'ArcGIS Maps SDK for JavaScript, escena 3D, edificios 3D de referencia y clima en tiempo real (Open-Meteo). Datos de obra simulados para la demostración.' },
+    en: { tag:'Medellín · Construction digital twin', titulo:'Torre Río: 4D/5D construction tracking',
+      desc:'3D model of a 32-storey tower in Ciudad del Río, integrated into the city. Every component (core, columns, slabs, curtain walls) has a scheduled date and status, so progress can be compared against the schedule on any day of the project.',
+      pasos:['Drag the timeline or press Timelapse to watch the building grow.','Review progress by layer and delayed elements (in red).','Open the Finance 5D and Occupancy tabs to see costs and people per floor.','Check site conditions: real-time weather and air quality.'],
+      tec:'ArcGIS Maps SDK for JavaScript, 3D scene, reference 3D buildings and real-time weather (Open-Meteo). Construction data simulated for the demo.' },
+    pt: { tag:'Medellín · Gêmeo digital de obra', titulo:'Torre Río: acompanhamento de obra 4D/5D',
+      desc:'Modelo 3D de uma torre de 32 andares em Ciudad del Río, integrado à cidade. Cada componente (núcleo, pilares, lajes, fachadas) tem data programada e status, de modo que o avanço é comparado com o cronograma em qualquer dia do projeto.',
+      pasos:['Arraste a linha do tempo ou clique em Timelapse para ver a obra crescer.','Revise o avanço por camada e os elementos atrasados (em vermelho).','Abra as abas Finanças 5D e Ocupação para ver custos e pessoas por andar.','Consulte as condições do local: clima e qualidade do ar em tempo real.'],
+      tec:'ArcGIS Maps SDK for JavaScript, cena 3D, edifícios 3D de referência e clima em tempo real (Open-Meteo). Dados de obra simulados para a demonstração.' }
+  },
+  cali: {
+    url: 'https://lmajin.github.io/torre-rio/cali.html',
+    es: { tag:'Cali · Riesgo sísmico', titulo:'Mirador del Sur: ocupación y respuesta ante un sismo',
+      desc:'Edificio de 23 pisos de uso mixto (vivienda, oficinas, comercio y parqueadero) con la población estimada por piso según la hora del día. Permite simular un sismo y ver cuántas personas estarían expuestas y cómo se organiza la evacuación.',
+      pasos:['Mueve la hora del día y observa cómo cambia la ocupación por piso.','Revisa la población por uso: residentes, empleados y visitantes.','Abre la pestaña Sismo para ver el escenario y la población expuesta.','Consulta la ficha del edificio y busca un piso específico.'],
+      tec:'ArcGIS Maps SDK for JavaScript y servicios de ArcGIS Enterprise. Población y escenario sísmico simulados para la demostración.' },
+    en: { tag:'Cali · Seismic risk', titulo:'Mirador del Sur: occupancy and earthquake response',
+      desc:'A 23-storey mixed-use building (housing, offices, retail and parking) with estimated population per floor by time of day. It simulates an earthquake and shows how many people would be exposed and how evacuation is organized.',
+      pasos:['Move the time of day and watch occupancy change per floor.','Review population by use: residents, employees and visitors.','Open the Earthquake tab to see the scenario and exposed population.','Check the building profile and search for a specific floor.'],
+      tec:'ArcGIS Maps SDK for JavaScript and ArcGIS Enterprise services. Population and earthquake scenario simulated for the demo.' },
+    pt: { tag:'Cali · Risco sísmico', titulo:'Mirador del Sur: ocupação e resposta a um sismo',
+      desc:'Edifício de 23 andares de uso misto (moradia, escritórios, comércio e estacionamento) com a população estimada por andar conforme a hora do dia. Simula um sismo e mostra quantas pessoas estariam expostas e como a evacuação é organizada.',
+      pasos:['Mude a hora do dia e veja como a ocupação por andar varia.','Revise a população por uso: moradores, funcionários e visitantes.','Abra a aba Sismo para ver o cenário e a população exposta.','Consulte a ficha do edifício e busque um andar específico.'],
+      tec:'ArcGIS Maps SDK for JavaScript e serviços do ArcGIS Enterprise. População e cenário sísmico simulados para a demonstração.' }
+  },
+  cauca: {
+    url: 'https://experience.arcgis.com/experience/9f43f14eaa614edaa38c7b35b06bd277',
+    login: true,
+    es: { tag:'Cauca · ArcGIS Experience Builder', titulo:'Consejos Comunitarios Bellavista y Curpaq',
+      desc:'Visor geográfico de los dos consejos comunitarios en Suárez y Santander de Quilichao: límite titulado, veredas, predios, amenazas y aspectos ambientales. CC Bellavista: 4.931,5 ha, 7 veredas y 650 predios. CC Curpaq: 5.439,3 ha, 18 veredas y 3.471 predios.',
+      pasos:['Busca un predio por código catastral o un lugar.','Activa las capas temáticas desde la lista de capas.','Cambia el mapa base, mide distancias y áreas.','Imprime un mapa con la vista actual.'],
+      tec:'ArcGIS Experience Builder y ArcGIS Online. Veredas DANE (CRVeredas 2020), titulación colectiva por resolución e información predial de catastro. Información de carácter informativo.' },
+    en: { tag:'Cauca · ArcGIS Experience Builder', titulo:'Bellavista and Curpaq Community Councils',
+      desc:'Geoviewer for the two community councils in Suárez and Santander de Quilichao: titled boundary, rural districts, parcels, hazards and environmental features. Bellavista: 4,931.5 ha, 7 rural districts and 650 parcels. Curpaq: 5,439.3 ha, 18 rural districts and 3,471 parcels.',
+      pasos:['Search a parcel by cadastral code or a place.','Turn on thematic layers from the layer list.','Change the basemap and measure distances and areas.','Print a map of the current view.'],
+      tec:'ArcGIS Experience Builder and ArcGIS Online. DANE rural districts (CRVeredas 2020), collective land titles and cadastral parcel data. For information purposes only.' },
+    pt: { tag:'Cauca · ArcGIS Experience Builder', titulo:'Conselhos Comunitários Bellavista e Curpaq',
+      desc:'Geovisualizador dos dois conselhos comunitários em Suárez e Santander de Quilichao: limite titulado, veredas, imóveis, ameaças e aspectos ambientais. Bellavista: 4.931,5 ha, 7 veredas e 650 imóveis. Curpaq: 5.439,3 ha, 18 veredas e 3.471 imóveis.',
+      pasos:['Busque um imóvel por código cadastral ou um local.','Ative as camadas temáticas na lista de camadas.','Troque o mapa base e meça distâncias e áreas.','Imprima um mapa da vista atual.'],
+      tec:'ArcGIS Experience Builder e ArcGIS Online. Veredas do DANE (CRVeredas 2020), titulação coletiva por resolução e informação predial do cadastro. Informação de caráter informativo.' }
+  }
+};
+
+// ===================== IDIOMA =====================
+const ES = {};
+document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.dataset.i18n; if (!(k in ES)) ES[k] = el.textContent; });
+document.querySelectorAll('[data-i18n-aria]').forEach(el => { ES['aria:' + el.dataset.i18nAria] = el.getAttribute('aria-label'); });
+let idioma = document.documentElement.lang || 'es';
+function tx(k, l) { l = l || idioma; if (l === 'es') return (T[k] && T[k].es) || ES[k] || ''; return (T[k] && T[k][l]) || ES[k] || ''; }
+function aplicarIdioma(l) {
+  idioma = l; document.documentElement.lang = l;
+  document.querySelectorAll('[data-i18n]').forEach(el => { const v = tx(el.dataset.i18n); if (v) el.textContent = v; });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { const k = el.dataset.i18nAria; const v = l === 'es' ? ES['aria:' + k] : (T[k] && T[k][l]); if (v) el.setAttribute('aria-label', v); });
+  document.querySelectorAll('.idiomas button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === l));
+  try { localStorage.setItem('rtgis-idioma', l); } catch (e) {}
+  if (!modal.hidden && demoActual) llenarVisor(demoActual);
+}
+document.querySelectorAll('.idiomas button').forEach(b => b.addEventListener('click', () => aplicarIdioma(b.dataset.lang)));
+
+// ===================== TEMA =====================
+document.getElementById('btn-tema').addEventListener('click', () => {
+  const n = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', n);
+  try { localStorage.setItem('rtgis-tema', n); } catch (e) {}
+});
+
+// ===================== CONTACTO =====================
+const WHATSAPP = '573145755364', CORREO = 'rtgis.sas@gmail.com';
+const f = document.getElementById('form-contacto');
+function mensaje() {
+  const d = new FormData(f);
+  return `Hola RTGIS, soy ${d.get('nombre')}${d.get('entidad') ? ' de ' + d.get('entidad') : ''}.\nServicio de interés: ${d.get('servicio')}\nCorreo: ${d.get('correo')}\n\n${d.get('mensaje') || ''}`;
+}
+f.addEventListener('submit', e => { e.preventDefault(); window.open('https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(mensaje()), '_blank'); });
+document.getElementById('btn-correo').addEventListener('click', () => {
+  if (!f.reportValidity()) return;
+  location.href = 'mailto:' + CORREO + '?subject=' + encodeURIComponent('Solicitud de propuesta - ' + new FormData(f).get('servicio')) + '&body=' + encodeURIComponent(mensaje());
+});
+
+// ===================== MENÚ MÓVIL =====================
+const menuBtn = document.querySelector('.menu-btn'), menu = document.getElementById('menu');
+menuBtn.addEventListener('click', () => { const a = menu.classList.toggle('abierto'); menuBtn.setAttribute('aria-expanded', a); });
+menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { menu.classList.remove('abierto'); menuBtn.setAttribute('aria-expanded', false); }));
+
+// ===================== CARRUSEL =====================
+const slides = [...document.querySelectorAll('.slide')], dots = [...document.querySelectorAll('.indicadores button')];
+let actual = 0, timer = null;
+function ir(i) {
+  slides[actual].classList.remove('activa'); slides[actual].setAttribute('aria-hidden', 'true'); dots[actual].classList.remove('activa');
+  actual = (i + slides.length) % slides.length;
+  slides[actual].classList.add('activa'); slides[actual].removeAttribute('aria-hidden'); dots[actual].classList.add('activa');
+}
+function auto() { clearInterval(timer); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) timer = setInterval(() => ir(actual + 1), 7000); }
+dots.forEach((d, i) => d.addEventListener('click', () => { ir(i); auto(); }));
+const hero = document.querySelector('.hero');
+hero.addEventListener('mouseenter', () => clearInterval(timer));
+hero.addEventListener('mouseleave', auto);
+hero.addEventListener('focusin', () => clearInterval(timer));
+auto();
+
+// ===================== PESTAÑAS =====================
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function activar(t) { tabs.forEach(x => { const s = x === t; x.setAttribute('aria-selected', s); x.tabIndex = s ? 0 : -1; document.getElementById(x.getAttribute('aria-controls')).hidden = !s; }); }
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => activar(t));
+  t.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length]; activar(n); n.focus(); } });
+});
+
+// ===================== GEOVISORES =====================
+const modal = document.getElementById('visor-modal'), ifr = document.getElementById('visor-iframe'), cargando = document.getElementById('visor-cargando');
+let ultimoFoco = null, demoActual = null;
+function llenarVisor(id) {
+  const d = DEMOS[id][idioma] || DEMOS[id].es;
+  document.getElementById('visor-tag').textContent = d.tag;
+  document.getElementById('visor-titulo').textContent = d.titulo;
+  document.getElementById('visor-desc').textContent = d.desc;
+  document.getElementById('visor-tec').textContent = d.tec;
+  const ul = document.getElementById('visor-pasos'); ul.textContent = '';
+  d.pasos.forEach(p => { const li = document.createElement('li'); li.textContent = p; ul.appendChild(li); });
+  document.getElementById('visor-full').href = DEMOS[id].url;
+}
+function mostrarVisor(id) {
+  demoActual = id; llenarVisor(id);
+  cargando.style.display = 'flex';
+  ifr.onload = () => { cargando.style.display = 'none'; };
+  ifr.src = DEMOS[id].url;
+  modal.hidden = false; document.body.style.overflow = 'hidden';
+  document.getElementById('visor-cerrar').focus();
+}
+function cerrarVisor() { modal.hidden = true; ifr.src = 'about:blank'; demoActual = null; document.body.style.overflow = ''; if (ultimoFoco) ultimoFoco.focus(); }
+
+// Acceso de invitado (solo una puerta de presentación, no es seguridad real)
+const loginModal = document.getElementById('login-modal'), formLogin = document.getElementById('form-login'), loginError = document.getElementById('login-error');
+let pendiente = null;
+function invitadoOk() { try { return sessionStorage.getItem('rtgis-invitado') === '1'; } catch (e) { return false; } }
+function abrirVisor(id) {
+  if (!DEMOS[id]) { location.hash = '#contacto'; return; }
+  ultimoFoco = document.activeElement;
+  if (DEMOS[id].login && !invitadoOk()) {
+    pendiente = id; loginError.textContent = ''; formLogin.reset();
+    loginModal.hidden = false; document.body.style.overflow = 'hidden';
+    formLogin.usuario.focus(); return;
+  }
+  mostrarVisor(id);
+}
+function cerrarLogin() { loginModal.hidden = true; document.body.style.overflow = ''; pendiente = null; if (ultimoFoco) ultimoFoco.focus(); }
+formLogin.addEventListener('submit', e => {
+  e.preventDefault();
+  const u = formLogin.usuario.value.trim().toLowerCase(), c = formLogin.clave.value.trim();
+  if (u === 'invitado' && c === '1304') {
+    try { sessionStorage.setItem('rtgis-invitado', '1'); } catch (err) {}
+    const id = pendiente; loginModal.hidden = true; pendiente = null; mostrarVisor(id);
+  } else { loginError.textContent = tx('lg.err'); formLogin.clave.select(); }
+});
+document.getElementById('login-cerrar').addEventListener('click', cerrarLogin);
+loginModal.addEventListener('click', e => { if (e.target === loginModal) cerrarLogin(); });
+
+document.querySelectorAll('[data-demo]').forEach(b => b.addEventListener('click', () => abrirVisor(b.dataset.demo)));
+document.getElementById('visor-cerrar').addEventListener('click', cerrarVisor);
+modal.querySelector('.js-cerrar').addEventListener('click', cerrarVisor);
+modal.addEventListener('click', e => { if (e.target === modal) cerrarVisor(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (!loginModal.hidden) cerrarLogin(); else if (!modal.hidden) cerrarVisor(); });
+
+aplicarIdioma(idioma);
+</script>
+</body>
+</html>
